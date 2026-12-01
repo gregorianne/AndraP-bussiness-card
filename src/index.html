@@ -138,8 +138,10 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   /* „Ce fac acum" și „Portofoliu" au fundal propriu, pe toată lățimea, și trec PESTE panglică la scroll:
      panglica se estompează deasupra lor și reapare la „Codul și contactul", fără să atingă textul.
      Fiind doar CSS, urmează scroll-ul exact, fără întârziere. */
-  .now,.work{position:relative;z-index:1;margin-right:calc(-1 * var(--art) - 1rem);padding-right:1rem;
-    background:linear-gradient(to bottom,transparent,var(--paper) 3.5rem,var(--paper) calc(100% - 3rem),transparent)}
+  .now,.work{position:relative;z-index:1;margin-right:calc(-1 * var(--art) - 1rem);padding-right:1rem;background:var(--paper)}
+  /* estompare doar la capetele zonei acoperite (sus la „Ce fac acum", jos la „Portofoliu"), nu și între ele */
+  .now{background:linear-gradient(to bottom,transparent,var(--paper) 3.5rem)}
+  .work{background:linear-gradient(to bottom,var(--paper) calc(100% - 3rem),transparent)}
   .work{padding-bottom:3rem}
   .contact{padding-top:1.5rem}
 }
