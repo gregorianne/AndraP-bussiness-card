@@ -51,7 +51,7 @@ galerie.html      # GENERAT: idem, pentru galerie
 
 ## Publicare
 
-Pagina conține `<meta name="robots" content="noindex">`, deci nu e indexată de motoarele de căutare. 
+Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o cerere ca textele și desenele să nu fie folosite pentru antrenarea modelelor AI. Nu toate companiile o respectă. 
 
 ## Idei pentru mai târziu
 
