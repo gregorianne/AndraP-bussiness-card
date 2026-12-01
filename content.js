@@ -61,7 +61,7 @@ window.SITE = {
       },
       {
         name: "Site-portofoliu",
-        text: "Site de 2 pagini, în română și engleză, cu panglică patchwork animată pe canvas și efecte la scroll. Publicat pe GitHub Pages.",
+        text: "Site cu prezentare și galerie, în română și engleză, cu panglică patchwork animată pe canvas și efecte la scroll. Publicat pe Cloudflare.",
         tags: ["HTML", "CSS", "JavaScript", "Canvas"],
         link: "https://github.com/gregorianne/AndraP-bussiness-card"
       },
@@ -115,7 +115,7 @@ window.SITE = {
       },
       {
         name: "Portfolio website",
-        text: "One-page site in Romanian and English, with an animated patchwork ribbon on canvas and scroll effects. Hosted on GitHub Pages.",
+        text: "Portfolio and gallery site in Romanian and English, with an animated patchwork ribbon on canvas and scroll effects. Hosted on Cloudflare.",
         tags: ["HTML", "CSS", "JavaScript", "Canvas"],
         link: "https://github.com/gregorianne/AndraP-bussiness-card"
       },

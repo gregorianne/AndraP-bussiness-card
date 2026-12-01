@@ -1,14 +1,14 @@
 # Portofoliu personal
 
-Site-portofoliu de o pagină/ Business card digital.
+Site-portofoliu / business card digital, în română și engleză.
 More to come! ^^ Versiune 1.1
 
 ## Ce conține
 
-- Prezentare scurtă, cu link-uri către GitHub și email
-- Secțiunea „Ce fac acum"
-- Contact
-- Variantă în română și în engleză, cu buton RO / EN
+- **Prima pagină** (`/ro/`, `/en/`): prezentare scurtă, cu link-uri către GitHub și email; „Ce fac acum"; Portofoliu (carduri de proiect clickabile); Contact
+- **Galerie** (`/ro/galerie.html`, `/en/galerie.html`): desene într-o grilă; la click se deschid mărite, cu navigare prin săgeți, tastele ← → sau swipe pe mobil
+- Buton RO / EN pe fiecare pagină
+- Favicon cu monograma „AP"
 
 ## Tehnologii
 
@@ -21,39 +21,48 @@ More to come! ^^ Versiune 1.1
 ## Structura
 
 ```
-content.js        # toate textele, link-urile și numele (aici editezi conținutul)
-src/index.html    # șablonul paginii principale: structură, stiluri, scripturi
-src/galerie.html  # șablonul galeriei
-build.js          # generează paginile finale: node build.js
-tools/webp.py     # convertește desenele în .webp (mult mai mici)
-desene/           # desenele (PNG original + .webp)
-fonts/            # fontul Fraunces (.woff2) + licența OFL
+content.js           # toate textele, link-urile, proiectele și lista de desene (aici editezi conținutul)
+src/index.html       # șablonul primei pagini: structură, stiluri, scripturi
+src/galerie.html     # șablonul galeriei
+build.js             # generează paginile finale: node build.js
+tools/webp.py        # convertește desenele în .webp (mult mai mici)
+desene/              # desenele (PNG original + .webp)
+fonts/               # fontul Fraunces (.woff2) + licența OFL
+favicon.ico, favicon.png, apple-touch-icon.png   # iconițele site-ului
 
-ro/, en/          # GENERATE de build.js - nu le edita de mână
-index.html        # GENERAT: trimite vizitatorul la /ro/ sau /en/
-galerie.html      # GENERAT: idem, pentru galerie
+ro/, en/             # GENERATE de build.js - nu le edita de mână
+index.html           # GENERAT: trimite vizitatorul la /ro/ sau /en/
+galerie.html         # GENERAT: idem, pentru galerie (pentru link-uri vechi)
 ```
 
 ## Cum modific site-ul
 
 1. Editez textele în `content.js` (sau aspectul în `src/*.html`).
-2. Dacă am adăugat desene noi: `python3 tools/webp.py`
+   Proiectele din Portofoliu sunt în `projects`, separat pe limbi; păstrez aceeași ordine în `ro` și `en`.
+2. Dacă am adăugat desene noi: le pun în `desene/`, le adaug în `gallery` din `content.js`, apoi rulez `python3 tools/webp.py` (are nevoie de Pillow).
 3. `node build.js`
 4. `git add -A && git commit -m "..." && git push`
 
+Dacă șterg din greșeală `index.html` sau `galerie.html` din rădăcină, `node build.js` le reface.
+
 ## Cum funcționează
 
-- **Panglica:** textura patchwork (petice colorate, flori, frunze și pătrate cu cod) se desenează o singură dată pe un canvas ascuns. La fiecare cadru se redesenează doar forma panglicii, pentru partea vizibilă pe ecran, și textura e decupată după ea. Astfel mișcarea rămâne fluidă fără să redesenez sute de elemente.
-- **Efecte la scroll:** textul și butoanele apar cu fade-in când ajung pe ecran, iar titlurile se scriu litera cu literă (typewriter), cu `IntersectionObserver`. Fiecare efect rulează o singură dată pe element.
-- **Conținut și limbi:** textele, numele și link-urile sunt în `content.js` (`window.SITE`), separate de cod, în română și engleză. `build.js` le scrie direct în HTML, câte o pagină pe limbă: `/ro/` și `/en/`. Astfel textul apare imediat, fără placeholder. Butonul RO / EN e un link simplu între cele două versiuni. Pagina din rădăcină trimite vizitatorul la ultima limbă vizitată (`localStorage`) sau, prima dată, la limba browserului.
-- **Imagini:** desenele sunt servite ca WebP (de ~10 ori mai mici decât PNG-urile), cu lățimea și înălțimea scrise în HTML, ca grila să nu sară cât se încarcă. Primele 4 se încarcă imediat, restul doar când ajung aproape de ecran.
-- **Accesibilitate:** dacă sistemul are „reduce motion" activat, animațiile sunt oprite și panglica rămâne statică. Titlurile au `aria-label` cu textul complet.
+- **Conținut și limbi:** textele, numele și link-urile sunt în `content.js` (`window.SITE`), separate de cod. `build.js` le scrie direct în HTML, câte o pagină pe limbă, deci textul apare imediat, fără placeholder. Butonul RO / EN e un link între cele două versiuni. Pagina din rădăcină trimite vizitatorul la ultima limbă vizitată (`localStorage`) sau, prima dată, la limba browserului.
+- **Panglica:** textura patchwork (petice colorate, flori, frunze și pătrate cu cod) se desenează o singură dată pe un canvas ascuns. La fiecare cadru se redesenează doar forma panglicii pentru partea vizibilă și textura e decupată după ea. Pe desktop, panglica urmează scroll-ul și se apropie ușor de mouse.
+- **Panglica pe mobil:** stă pe loc la scroll, e mai lată și se mișcă mai lent. „Ce fac acum" și „Portofoliu" au fundal propriu, pe toată lățimea, și trec peste panglică: ea se vede doar în prima secțiune și la Contact, iar textul din mijloc folosește tot ecranul. Setările sunt în `src/index.html`, la `MOB={amp, width, speed}`.
+- **Efecte la încărcare și scroll:** titlurile se scriu literă cu literă (typewriter), iar textul și butoanele apar cu fade-in, cu `IntersectionObserver`. Elementele animate pornesc ascunse din CSS, ca să nu apară o clipă înainte de animație.
+- **Imagini:** desenele sunt servite ca WebP (de ~10 ori mai mici decât PNG-urile), cu lățimea și înălțimea scrise în HTML, ca grila să nu sară cât se încarcă. Primele 4 se încarcă imediat, restul doar când ajung aproape de ecran. În galeria mărită se preîncarcă desenele vecine.
+- **Accesibilitate:** dacă sistemul are „reduce motion" activat, animațiile sunt oprite și panglica rămâne statică. Titlurile au `aria-label` cu textul complet; butoanele din galerie au etichete în limba paginii.
 
 ## Publicare
 
-Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o cerere ca textele și desenele să nu fie folosite pentru antrenarea modelelor AI. Nu toate companiile o respectă. 
+Codul e pe GitHub; site-ul e publicat din repo, la fiecare push. Paginile generate (`ro/`, `en/`, `index.html`) sunt incluse în repo, deci `node build.js` trebuie rulat înainte de commit.
+
+Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o cerere ca textele și desenele să nu fie folosite pentru antrenarea modelelor AI. Nu toate companiile o respectă.
 
 ## Idei pentru mai târziu
 
-- Secțiune de proiecte, cu link-uri către repo-uri
-- Galerie de artă
+- Previzualizare la share (Open Graph), link de LinkedIn și CV
+- Imagini pentru proiecte
+- Build automat la publicare
+- Dark mode
