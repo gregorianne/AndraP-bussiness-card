@@ -134,11 +134,14 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   section,.now,.work,.contact{padding:4.5rem 0 0}
   footer{padding:4rem 0 2.5rem}
   /* panglica: înălțime fixă (nu se redimensionează când apare/dispare bara browserului) */
-  .art{height:100lvh;transition:opacity .35s ease}
-  /* panglica dispare la „Ce fac acum" și „Portofoliu" și revine la „Codul și contactul";
-     cât e ascunsă, textul acestor secțiuni folosește și locul ei */
-  html.ribbon-off .art{opacity:0}
-  .now,.work{margin-right:calc(-1 * var(--art))}
+  .art{height:100lvh}
+  /* „Ce fac acum" și „Portofoliu" au fundal propriu, pe toată lățimea, și trec PESTE panglică la scroll:
+     panglica se estompează deasupra lor și reapare la „Codul și contactul", fără să atingă textul.
+     Fiind doar CSS, urmează scroll-ul exact, fără întârziere. */
+  .now,.work{position:relative;z-index:1;margin-right:calc(-1 * var(--art) - 1rem);padding-right:1rem;
+    background:linear-gradient(to bottom,transparent,var(--paper) 3.5rem,var(--paper) calc(100% - 3rem),transparent)}
+  .work{padding-bottom:3rem}
+  .contact{padding-top:1.5rem}
 }
 @media (prefers-reduced-motion:reduce){
   .link{transition:none}
@@ -364,15 +367,11 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     dirty=false;
   }
 
-  /* MOBIL: ascunde panglica cât timp pe ecran sunt „Ce fac acum" / „Portofoliu" */
-  var root=document.documentElement,secNow=document.querySelector(".now"),secWork=document.querySelector(".work"),offAt=0;
+  /* MOBIL: cât timp „Ce fac acum" / „Portofoliu" acoperă tot ecranul, panglica nu se vede: nu o mai desenăm */
+  var secNow=document.querySelector(".now"),secWork=document.querySelector(".work"),covered=false;
   function zone(){
-    var off=false;
-    if(narrow.matches&&secNow&&secWork){
-      var vh=window.innerHeight;
-      off=secNow.getBoundingClientRect().top<vh*.75&&secWork.getBoundingClientRect().bottom>vh*.25;
-    }
-    if(off!==root.classList.contains("ribbon-off")){root.classList.toggle("ribbon-off",off);offAt=off?performance.now():0}
+    covered=!!(narrow.matches&&secNow&&secWork&&
+      secNow.getBoundingClientRect().top<=0&&secWork.getBoundingClientRect().bottom>=window.innerHeight);
   }
   window.addEventListener("scroll",zone,{passive:true});
   window.addEventListener("resize",zone);
@@ -381,7 +380,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   function frame(now){
     requestAnimationFrame(frame);
     if(!tex)return;
-    if(offAt&&now-offAt>450)return;   /* ascunsă de tot: nu mai desena degeaba */
+    if(covered)return;
     if(calm.matches){if(!dirty)return}
     else if(now-last<30)return;   /* ~33 cadre/s, suficient pentru o mișcare lentă */
     last=now;draw(now);
