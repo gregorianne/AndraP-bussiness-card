@@ -134,7 +134,11 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   section,.now,.work,.contact{padding:4.5rem 0 0}
   footer{padding:4rem 0 2.5rem}
   /* panglica: înălțime fixă (nu se redimensionează când apare/dispare bara browserului) */
-  .art{height:100lvh}
+  .art{height:100lvh;transition:opacity .35s ease}
+  /* panglica dispare la „Ce fac acum" și „Portofoliu" și revine la „Codul și contactul";
+     cât e ascunsă, textul acestor secțiuni folosește și locul ei */
+  html.ribbon-off .art{opacity:0}
+  .now,.work{margin-right:calc(-1 * var(--art))}
 }
 @media (prefers-reduced-motion:reduce){
   .link{transition:none}
@@ -357,9 +361,24 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     dirty=false;
   }
 
+  /* MOBIL: ascunde panglica cât timp pe ecran sunt „Ce fac acum" / „Portofoliu" */
+  var root=document.documentElement,secNow=document.querySelector(".now"),secWork=document.querySelector(".work"),offAt=0;
+  function zone(){
+    var off=false;
+    if(narrow.matches&&secNow&&secWork){
+      var vh=window.innerHeight;
+      off=secNow.getBoundingClientRect().top<vh*.75&&secWork.getBoundingClientRect().bottom>vh*.25;
+    }
+    if(off!==root.classList.contains("ribbon-off")){root.classList.toggle("ribbon-off",off);offAt=off?performance.now():0}
+  }
+  window.addEventListener("scroll",zone,{passive:true});
+  window.addEventListener("resize",zone);
+  zone();
+
   function frame(now){
     requestAnimationFrame(frame);
     if(!tex)return;
+    if(offAt&&now-offAt>450)return;   /* ascunsă de tot: nu mai desena degeaba */
     if(calm.matches){if(!dirty)return}
     else if(now-last<30)return;   /* ~33 cadre/s, suficient pentru o mișcare lentă */
     last=now;draw(now);
