@@ -24,7 +24,8 @@ More to come! ^^ Versiune 1.1
 content.js           # toate textele, link-urile, proiectele și lista de desene (aici editezi conținutul)
 src/index.html       # șablonul primei pagini: structură, stiluri, scripturi
 src/galerie.html     # șablonul galeriei
-build.js             # generează paginile finale: node build.js
+build.js             # generează site-ul publicabil în dist/: node build.js
+wrangler.jsonc       # configurația Cloudflare: publică folderul dist/
 tools/webp.py        # convertește desenele în .webp (mult mai mici)
 tools/og.py          # generează og-ro.png / og-en.png (imaginea de la share)
 desene/              # desenele (PNG original + .webp)
@@ -32,10 +33,14 @@ fonts/               # fontul Fraunces (.woff2) + licența OFL
 favicon.ico, favicon.png, apple-touch-icon.png   # iconițele site-ului
 og-ro.png, og-en.png # imaginea afișată când trimiți linkul (1200x630)
 
-ro/, en/             # GENERATE de build.js - nu le edita de mână
-index.html           # GENERAT: trimite vizitatorul la /ro/ sau /en/
-galerie.html         # GENERAT: idem, pentru galerie (pentru link-uri vechi)
-sitemap.xml, robots.txt  # GENERATE: lista paginilor pentru Google
+dist/                # GENERAT de build.js, nu e în git - exact ce se publică:
+  ro/, en/           #   paginile pe limbi
+  index.html         #   trimite vizitatorul la /ro/ sau /en/
+  galerie.html       #   idem, pentru galerie (pentru link-uri vechi)
+  404.html           #   pagina pentru adrese inexistente
+  sitemap.xml, robots.txt  # lista paginilor pentru Google
+  _headers           #   headere Cloudflare: securitate + cache pentru fonturi și imagini
+  fonts/, desene/, iconițe, og-*.png  # copii (din desene/ doar .webp)
 ```
 
 ## Cum modific site-ul
@@ -44,8 +49,8 @@ sitemap.xml, robots.txt  # GENERATE: lista paginilor pentru Google
    Proiectele din Portofoliu sunt în `projects`, separat pe limbi; păstrez aceeași ordine în `ro` și `en`.
 2. Dacă am adăugat desene noi: le pun în `desene/`, le adaug în `gallery` din `content.js`, apoi rulez `python3 tools/webp.py` (are nevoie de Pillow).
 3. Dacă am schimbat numele, salutul sau descrierea de sus (`name`, `hi`, `lead`): `python3 tools/og.py`
-4. `node build.js`
-5. `git add -A && git commit -m "..." && git push`
+4. Opțional, ca să văd rezultatul local: `node build.js`, apoi `python3 -m http.server -d dist` și deschid `http://localhost:8000`.
+5. `git add -A && git commit -m "..." && git push`. Cloudflare rulează singur `node build.js` și publică `dist/`.
 
 ## Cum funcționează
 
@@ -60,12 +65,11 @@ sitemap.xml, robots.txt  # GENERATE: lista paginilor pentru Google
 
 ## Publicare
 
-Codul e pe GitHub; site-ul e publicat din repo, la fiecare push. Paginile generate (`ro/`, `en/`, `index.html`) sunt incluse în repo, deci `node build.js` trebuie rulat înainte de commit.
+Codul e pe GitHub; la fiecare push, Cloudflare (Workers Builds) rulează comanda de build `node build.js`, apoi publică folderul `dist/`, așa cum scrie în `wrangler.jsonc`. Paginile generate nu mai sunt în git. Adresele inexistente primesc `404.html`.
 
 Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o cerere ca textele și desenele să nu fie folosite pentru antrenarea modelelor AI.
 
 ## Idei pentru mai târziu
 
 - Imagini pentru proiecte
-- Build automat la publicare
 - Dark mode

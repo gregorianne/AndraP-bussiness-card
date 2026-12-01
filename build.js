@@ -3,12 +3,15 @@
 
    Rulare (din folderul proiectului):   node build.js
 
-   Rezultat:
-     ro/index.html   ro/galerie.html
-     en/index.html   en/galerie.html
-     index.html, galerie.html  -> redirecționează spre limba vizitatorului
+   Rezultat: folderul dist/ = exact ce se publică pe Cloudflare
+     dist/ro/index.html   dist/ro/galerie.html
+     dist/en/index.html   dist/en/galerie.html
+     dist/index.html, dist/galerie.html  -> redirecționează spre limba vizitatorului
+     dist/404.html, dist/sitemap.xml, dist/robots.txt, dist/_headers
+     + copii: fonts/*.woff2, desene/*.webp, favicon-uri, og-*.png
 
-   Nu edita fișierele din ro/ și en/: sunt rescrise la fiecare build.
+   dist/ e șters și refăcut la fiecare build și nu e în git
+   (Cloudflare rulează singur "node build.js" la fiecare push).
    Textele se schimbă în content.js, aspectul în src/*.html.
    ============================================================ */
 "use strict";
@@ -17,6 +20,9 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = __dirname;
+const OUT = path.join(ROOT, "dist");
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
 const LANGS = ["ro", "en"];
 const LANG_NAMES = { ro: "RO", en: "EN" };
 
@@ -163,11 +169,11 @@ function vars(lang, page) {
 /* ---------- pagini pe limbi ---------- */
 const PAGES = ["index.html", "galerie.html"];
 for (const lang of LANGS) {
-  fs.mkdirSync(path.join(ROOT, lang), { recursive: true });
+  fs.mkdirSync(path.join(OUT, lang), { recursive: true });
   for (const page of PAGES) {
     const tpl = fs.readFileSync(path.join(ROOT, "src", page), "utf8");
     const out = render(tpl, vars(lang, page), "src/" + page);
-    fs.writeFileSync(path.join(ROOT, lang, page), out);
+    fs.writeFileSync(path.join(OUT, lang, page), out);
     console.log(`  ${lang}/${page}`);
   }
 }
@@ -206,7 +212,7 @@ location.replace(l+"/${target}"+location.hash)})();
 `;
 }
 for (const page of PAGES) {
-  fs.writeFileSync(path.join(ROOT, page), redirect(page));
+  fs.writeFileSync(path.join(OUT, page), redirect(page));
   console.log(`  ${page} (redirecționare)`);
 }
 /* ---------- sitemap.xml + robots.txt (pentru Google) ---------- */
@@ -223,10 +229,90 @@ for (const page of PAGES) {
         urls.push(`  <url>\n    <loc>${esc(`${site}/${lang}/${file}`)}</loc>\n    <lastmod>${today}</lastmod>\n${alts}\n  </url>`);
       }
     }
-    fs.writeFileSync(path.join(ROOT, "sitemap.xml"),
+    fs.writeFileSync(path.join(OUT, "sitemap.xml"),
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`);
-    fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+    fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
     console.log("  sitemap.xml, robots.txt");
   }
 }
-console.log("Gata.");
+
+/* ---------- fișiere statice copiate în dist/ ---------- */
+function copy(rel) {
+  fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, rel), path.join(OUT, rel));
+}
+const listDir = (dir, re) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)) : [])
+  .filter((f) => re.test(f)).map((f) => dir + "/" + f);
+const statics = [
+  ...listDir("fonts", /\.woff2$/i),
+  ...listDir("desene", /\.webp$/i),
+  ...["favicon.ico", "favicon.png", "apple-touch-icon.png"],
+  ...LANGS.map((l) => `og-${l}.png`),
+].filter((f) => fs.existsSync(path.join(ROOT, f)));
+statics.forEach(copy);
+console.log(`  ${statics.length} fișiere statice (fonturi, desene .webp, iconițe, og-*.png)`);
+// galeria publică doar .webp: un desen fără .webp ar lipsi de pe site
+for (const it of S.gallery || []) {
+  const src = bestImage(it.src);
+  if (!/\.webp$/i.test(src)) console.warn(`  atenție: ${src} nu are variantă .webp și nu e publicat - rulează python3 tools/webp.py`);
+}
+
+/* ---------- _headers (Cloudflare): securitate + cache ---------- */
+fs.writeFileSync(path.join(OUT, "_headers"), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/desene/*
+  Cache-Control: public, max-age=604800
+
+/og-*
+  Cache-Control: public, max-age=86400
+`);
+console.log("  _headers");
+
+/* ---------- 404.html (Cloudflare îl arată pentru orice adresă inexistentă) ---------- */
+{
+  const name = esc(String(S.name || "").replace(/\s+/g, " ").trim());
+  fs.writeFileSync(path.join(OUT, "404.html"), `<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<title>404 – ${name}</title>
+<style>
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:swap;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:swap;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF}
+html{background:#F6EFB9;color:#1D2C5B;font-family:"Fraunces",Georgia,serif}
+body{display:grid;place-items:center;min-height:100vh;margin:0;padding:2rem;box-sizing:border-box;text-align:center}
+h1{font-weight:600;font-size:clamp(4rem,14vw,8rem);line-height:1;margin:0 0 1rem;letter-spacing:-.03em}
+p{font-size:1.2rem;margin:.3rem 0}
+.links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
+a{color:inherit;text-decoration:none;padding:.55rem 1.4rem .6rem;border:1.5px solid #1D2C5B;border-radius:2rem 2rem 2rem .4rem;transition:background .25s,color .25s}
+a:hover{background:#1D2C5B;color:#F6EFB9}
+:focus-visible{outline:3px solid #3A63B0;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>404</h1>
+  <p>Pagina nu există.</p>
+  <p lang="en">This page doesn't exist.</p>
+  <div class="links">
+    <a href="/ro/" hreflang="ro">Acasă · RO</a>
+    <a href="/en/" hreflang="en" lang="en">Home · EN</a>
+  </div>
+</main>
+</body>
+</html>
+`);
+  console.log("  404.html");
+}
+console.log("Gata: dist/");
