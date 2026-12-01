@@ -7,8 +7,8 @@
    - Poți adăuga sau șterge paragrafe și puncte din liste, oricâte vrei.
    - Păstrează ambele limbi (ro și en), cu aceleași câmpuri.
 
-   DUPĂ ORICE MODIFICARE rulează:   node build.js
-   (scrie textele direct în ro/*.html și en/*.html), apoi dă commit + push.
+   La push, Cloudflare rulează singur  node build.js  (scrie paginile în dist/).
+   Ca să vezi local:  node build.js && node tools/serve.js  ->  http://localhost:8788
    ============================================================ */
 
 window.SITE = {
@@ -19,8 +19,11 @@ window.SITE = {
   github: "https://github.com/gregorianne",  // linkul butoanelor GitHub
   email:  "gregorianne@proton.me",                        // adresa pentru butoanele de email
   footer: "Andra A.P., FMI II",                   // textul din josul paginii
+  // domenii pentru Google (date structurate JSON-LD de tip Person, pe prima pagină)
+  knowsAbout: ["Java", "Object-oriented programming", "Databases", "JavaScript", "HTML", "CSS",
+               "Illustration", "Character design", "Digital painting"],
 
-  /* ---- Galerie (pagina galerie.html) ----
+  /* ---- Galerie (pagina /ro/galerie, /en/gallery) ----
      Pune pozele în folderul "desene/" și adaugă câte o linie aici.
      Rulează apoi  python3 tools/webp.py  ca să facă variante .webp mici;
      build.js le folosește automat în locul PNG-urilor.
@@ -40,6 +43,7 @@ window.SITE = {
 
   /* ---- Română ---- */
   ro: {
+    title: "Andra P. · Studentă la Informatică & ilustratoare",   // titlul paginii (tab, Google, share)
     hi:   "Salut, sunt",                    // textul mic de deasupra numelui
     lead: "Studentă la Informatică, UBB. Traducător full time din vis în cod :)",
 
@@ -57,7 +61,7 @@ window.SITE = {
         name: "Galerie de desene",
         text: "Desen, grafică și character design, adunate într-o pagină separată.",
         tags: ["Desen", "Character design", "Krita"],
-        link: "galerie.html",
+        page: "gallery",                   // link către o pagină a site-ului (adresa corectă pe limbă o pune build.js)
         linkText: "Vezi galeria →"
       },
       {
@@ -95,6 +99,7 @@ window.SITE = {
 
   /* ---- English ---- */
   en: {
+    title: "Andra P. · Computer science student & illustrator",
     hi:   "Hi, I'm",
     lead: "Computer science student. Full time translator of dreams to code.",
 
@@ -112,7 +117,7 @@ window.SITE = {
         name: "Drawing gallery",
         text: "Drawing, graphic design and character design, collected on a separate page.",
         tags: ["Drawing", "Character design", "Krita"],
-        link: "galerie.html",
+        page: "gallery",
         linkText: "View the gallery →"
       },
       {

@@ -1,8 +1,15 @@
 {
   "name": "andrapops",
   "compatibility_date": "2026-12-01",
+  // Worker mic: redirecționarea pe limbă de la "/" și "/galerie" + rapoartele CSP
+  "main": "worker/index.mjs",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // doar aceste rute trec prin Worker; restul e servit direct din dist/
+    "run_worker_first": ["/", "/galerie", "/galerie.html", "/gallery", "/csp-report"]
+  },
+  // log-urile Worker-ului (inclusiv rapoartele CSP) apar în Cloudflare -> Workers -> andrapops -> Logs
+  "observability": { "enabled": true }
 }

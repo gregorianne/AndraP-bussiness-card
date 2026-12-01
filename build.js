@@ -4,11 +4,12 @@
    Rulare (din folderul proiectului):   node build.js
 
    Rezultat: folderul dist/ = exact ce se publică pe Cloudflare
-     dist/ro/index.html   dist/ro/galerie.html
-     dist/en/index.html   dist/en/galerie.html
-     dist/index.html, dist/galerie.html  -> redirecționează spre limba vizitatorului
-     dist/404.html, dist/sitemap.xml, dist/robots.txt, dist/_headers
+     dist/ro/index.html   dist/ro/galerie.html   ->  /ro/   /ro/galerie
+     dist/en/index.html   dist/en/gallery.html   ->  /en/   /en/gallery
+     dist/404.html, dist/sitemap.xml, dist/robots.txt, dist/_headers, dist/_redirects
      + copii: fonts/*.woff2, desene/*.webp, favicon-uri, og-*.png
+   "/" și "/galerie" nu sunt fișiere: le tratează Worker-ul (worker/index.mjs),
+   care trimite vizitatorul la limba lui.
 
    dist/ e șters și refăcut la fiecare build și nu e în git
    (Cloudflare rulează singur "node build.js" la fiecare push).
@@ -25,6 +26,15 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const LANGS = ["ro", "en"];
 const LANG_NAMES = { ro: "RO", en: "EN" };
+
+/* paginile site-ului și adresa fiecăreia pe limbi (aceleași adrese ca în worker/index.mjs) */
+const PAGES = [
+  { id: "home", tpl: "index.html", slug: { ro: "", en: "" }, root: "/" },
+  { id: "gallery", tpl: "galerie.html", slug: { ro: "galerie", en: "gallery" }, root: "/galerie" },
+];
+const PAGE = Object.fromEntries(PAGES.map((p) => [p.id, p]));
+const pageUrl = (lang, id) => `/${lang}/${PAGE[id].slug[lang]}`;                 // "/ro/", "/en/gallery"
+const outFile = (lang, p) => `${lang}/${p.slug[lang] || "index"}.html`;
 
 /* ---------- citește content.js (setează window.SITE) ---------- */
 const sandbox = { window: {} };
@@ -74,39 +84,38 @@ function bestImage(src) {
 }
 
 const isExternal = (u) => /^[a-z][a-z0-9+.-]*:/i.test(u);   // https:, mailto: ...
-const rel = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") ? u : "../" + u);
-// link-urile din content.js către pagini ale site-ului (ex. "galerie.html") rămân în folderul limbii
-const pageLink = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") || /\.html?(#|$)/.test(u) ? u : "../" + u);
+const abs = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") ? u : "/" + u);   // "desene/1.webp" -> "/desene/1.webp"
 
 const COLORS = ["var(--blue)", "var(--coral)", "var(--green)", "var(--violet)", "var(--sun)"];
 
 function langSwitch(lang, page, T) {
   const other = LANGS.find((l) => l !== lang);
   const spans = LANGS.map((l) => `<span${l === lang ? ' class="on"' : ""}>${LANG_NAMES[l]}</span>`).join("");
-  return `<a class="lang" href="../${other}/${page === "index.html" ? "" : page}" hreflang="${other}" ` +
+  return `<a class="lang" href="${pageUrl(other, page.id)}" hreflang="${other}" data-lang="${other}" ` +
     `aria-label="${esc(T.switchLabel)}" title="${esc(T.switchLabel)}">${spans}</a>`;
 }
 
 /* <head>: descriere, adrese canonice / alternative pe limbi (pentru Google)
    și Open Graph (previzualizarea la share pe WhatsApp, LinkedIn, Facebook, Discord...) */
 const OG_LOCALE = { ro: "ro_RO", en: "en_US" };
+const SITE = String(S.siteUrl || "").replace(/\/+$/, "");
+const pageTitle = (lang, page, name) => (page.id === "home" ? S[lang].title || name : `${S[lang].galleryTitle} · ${name}`);
+
 function meta(lang, page, T, name) {
-  const site = String(S.siteUrl || "").replace(/\/+$/, "");
-  const file = page === "index.html" ? "" : page;
-  const title = page === "index.html" ? name : `${T.galleryTitle} – ${name}`;
-  const desc = page === "index.html" ? T.lead : T.galleryText;
+  const site = SITE;
+  const title = pageTitle(lang, page, name);
+  const desc = page.id === "home" ? T.lead : T.galleryText;
   const lines = [`<meta name="description" content="${esc(desc)}">`];
   if (!site) {
     console.warn("  atenție: lipsește siteUrl din content.js - fără Open Graph / adrese canonice");
-    const other = LANGS.find((l) => l !== lang);
-    lines.push(`<link rel="alternate" hreflang="${other}" href="../${other}/${file}">`);
+    for (const l of LANGS) lines.push(`<link rel="alternate" hreflang="${l}" href="${pageUrl(l, page.id)}">`);
     return lines.join("\n");
   }
-  const url = `${site}/${lang}/${file}`;
+  const url = site + pageUrl(lang, page.id);
   const img = `${site}/og-${lang}.png`;
   lines.push(`<link rel="canonical" href="${esc(url)}">`);
-  for (const l of LANGS) lines.push(`<link rel="alternate" hreflang="${l}" href="${esc(`${site}/${l}/${file}`)}">`);
-  lines.push(`<link rel="alternate" hreflang="x-default" href="${esc(`${site}/${file}`)}">`);
+  for (const l of LANGS) lines.push(`<link rel="alternate" hreflang="${l}" href="${esc(site + pageUrl(l, page.id))}">`);
+  lines.push(`<link rel="alternate" hreflang="x-default" href="${esc(site + page.root)}">`);
   lines.push(
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${esc(name)}">`,
@@ -125,6 +134,21 @@ function meta(lang, page, T, name) {
   return lines.join("\n");
 }
 
+/* date structurate pentru Google: cine e autoarea site-ului (schema.org/Person) */
+function personJsonLd(lang, name) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
+    url: SITE ? SITE + pageUrl(lang, "home") : undefined,
+    description: S[lang].lead,
+    sameAs: [S.github].filter(Boolean),
+    knowsAbout: S.knowsAbout || [],
+  };
+  const json = JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">\n${json}\n</script>`;
+}
+
 function vars(lang, page) {
   const T = S[lang];
   const name = String(S.name || "").replace(/\s+/g, " ").trim();
@@ -135,17 +159,21 @@ function vars(lang, page) {
     watermark: esc(watermark),
     langSwitch: langSwitch(lang, page, T),
     meta: meta(lang, page, T, name),
+    homeUrl: pageUrl(lang, "home"),
+    jsonld: page.id === "home" ? personJsonLd(lang, name) : "",
   };
   for (const [k, val] of Object.entries(T)) if (typeof val === "string") v[k] = esc(val);
+  v.title = esc(pageTitle(lang, page, name));        // după texte: T.title e doar titlul primei pagini
 
   v.paragraphs = (T.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("\n        ");
   v.bullets = (T.bullets || []).map((b, i) => `<li style="--c:${COLORS[i % COLORS.length]}">${esc(b)}</li>`).join("");
   v.projects = (T.projects || []).map((p) => {
-    let h = `<article class="box proj${p.link ? " has-link" : ""}"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>`;
+    let h = `<article class="box proj${p.link || p.page ? " has-link" : ""}"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>`;
     if (p.tags && p.tags.length) h += `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-    if (p.link) {
-      const ext = /^https?:/.test(p.link);
-      h += `<a class="proj-link" href="${esc(pageLink(p.link))}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(p.linkText || "GitHub →")}</a>`;
+    const href = p.page ? pageUrl(lang, p.page) : p.link;
+    if (href) {
+      const ext = /^https?:/.test(href);
+      h += `<a class="proj-link" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(p.linkText || "GitHub →")}</a>`;
     }
     return h + "</article>";
   }).join("\n      ");
@@ -158,7 +186,7 @@ function vars(lang, page) {
     const dim = size ? ` width="${size.w}" height="${size.h}"` : "";
     const load = i < 4 ? ' fetchpriority="' + (i === 0 ? "high" : "auto") + '"' : ' loading="lazy"';
     return `<button type="button" class="shot" data-wm="${esc(watermark)}" style="animation-delay:${Math.min(i, 12) * 60}ms">` +
-      `<img src="${esc(rel(src))}" alt="${esc(alt)}"${dim}${load} decoding="async"></button>`;
+      `<img src="${esc(abs(src))}" alt="${esc(alt)}"${dim}${load} decoding="async"></button>`;
   }).join("\n    ");
 
   const rights = T.galleryRights || "";
@@ -167,54 +195,29 @@ function vars(lang, page) {
 }
 
 /* ---------- pagini pe limbi ---------- */
-const PAGES = ["index.html", "galerie.html"];
 for (const lang of LANGS) {
   fs.mkdirSync(path.join(OUT, lang), { recursive: true });
   for (const page of PAGES) {
-    const tpl = fs.readFileSync(path.join(ROOT, "src", page), "utf8");
-    const out = render(tpl, vars(lang, page), "src/" + page);
-    fs.writeFileSync(path.join(OUT, lang, page), out);
-    console.log(`  ${lang}/${page}`);
+    const tpl = fs.readFileSync(path.join(ROOT, "src", page.tpl), "utf8");
+    const out = render(tpl, vars(lang, page), "src/" + page.tpl);
+    fs.writeFileSync(path.join(OUT, outFile(lang, page)), out);
+    console.log(`  ${outFile(lang, page)}  ->  ${pageUrl(lang, page.id)}`);
   }
 }
 
-/* ---------- pagini de redirecționare în rădăcină ---------- */
-function redirect(page) {
-  const target = page === "index.html" ? "" : page;
-  const name = String(S.name || "").replace(/\s+/g, " ").trim();
-  /* previzualizarea la share pentru adresa fără /ro/ sau /en/ (WhatsApp, LinkedIn etc. nu rulează scriptul de mai jos):
-     tag-urile Open Graph ale versiunii în engleză, dar cu adresa paginii acesteia */
-  const site = String(S.siteUrl || "").replace(/\/+$/, "");
-  const og = site ? meta("en", page, S.en, name).split("\n")
-    .filter((l) => /^<meta (property="og:|name="twitter:|name="description")/.test(l))
-    .map((l) => l.startsWith('<meta property="og:url"') ? `<meta property="og:url" content="${esc(`${site}/${target}`)}">` : l)
-    .join("\n") + "\n" : "";
-  return `<!DOCTYPE html>
-<html lang="ro">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="favicon.png">
-<title>${esc(name)}</title>
-${og}
-<style>html{background:#F6EFB9;color:#1D2C5B;font-family:Georgia,serif}body{display:grid;place-items:center;min-height:100vh;margin:0}a{margin:0 .6rem}</style>
-<script>
-/* limba: ultima aleasă (localStorage), altfel limba browserului */
-(function(){var l="";try{l=localStorage.getItem("lang")||""}catch(e){}
-if(l!=="ro"&&l!=="en")l=/^ro\\b/i.test(navigator.language||"")?"ro":"en";
-location.replace(l+"/${target}"+location.hash)})();
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=ro/${target}"></noscript>
-</head>
-<body><p><a href="ro/${target}" hreflang="ro">Română</a> · <a href="en/${target}" hreflang="en">English</a></p></body>
-</html>
-`;
+/* ---------- _redirects: adrese vechi sau „în limba greșită" -> adresa curată ---------- */
+{
+  const lines = [];
+  for (const page of PAGES) for (const lang of LANGS) for (const other of LANGS) {
+    const wrong = page.slug[other];
+    if (wrong && wrong !== page.slug[lang]) {          // ex. /en/galerie -> /en/gallery
+      lines.push(`/${lang}/${wrong} ${pageUrl(lang, page.id)} 301`, `/${lang}/${wrong}.html ${pageUrl(lang, page.id)} 301`);
+    }
+  }
+  fs.writeFileSync(path.join(OUT, "_redirects"), [...new Set(lines)].join("\n") + "\n");
+  console.log("  _redirects");
 }
-for (const page of PAGES) {
-  fs.writeFileSync(path.join(OUT, page), redirect(page));
-  console.log(`  ${page} (redirecționare)`);
-}
+
 /* ---------- sitemap.xml + robots.txt (pentru Google) ---------- */
 {
   const site = String(S.siteUrl || "").replace(/\/+$/, "");
@@ -222,11 +225,10 @@ for (const page of PAGES) {
     const today = new Date().toISOString().slice(0, 10);
     const urls = [];
     for (const page of PAGES) {
-      const file = page === "index.html" ? "" : page;
       for (const lang of LANGS) {
-        const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(`${site}/${l}/${file}`)}"/>`)
-          .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${site}/${file}`)}"/>`).join("\n");
-        urls.push(`  <url>\n    <loc>${esc(`${site}/${lang}/${file}`)}</loc>\n    <lastmod>${today}</lastmod>\n${alts}\n  </url>`);
+        const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(site + pageUrl(l, page.id))}"/>`)
+          .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(site + page.root)}"/>`).join("\n");
+        urls.push(`  <url>\n    <loc>${esc(site + pageUrl(lang, page.id))}</loc>\n    <lastmod>${today}</lastmod>\n${alts}\n  </url>`);
       }
     }
     fs.writeFileSync(path.join(OUT, "sitemap.xml"),
