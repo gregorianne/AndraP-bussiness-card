@@ -285,7 +285,7 @@ const statics = [
   ...listDir("src/js", /\.js$/i).map((f) => [f, f.replace(/^src\//, "")]),
   ...listDir("fonts", /\.woff2$/i),
   ...listDir("desene", /\.(webp|avif)$/i),
-  ...["favicon.ico", "favicon.png", "apple-touch-icon.png"],
+  ...["favicon.ico", "favicon.png", "apple-touch-icon.png", "icon-192.png"],
   ...LANGS.map((l) => `og-${l}.png`),
 ].map((f) => (Array.isArray(f) ? f : [f, f])).filter(([from]) => fs.existsSync(path.join(ROOT, from)));
 statics.forEach(([from, to]) => copy(from, to));
@@ -294,6 +294,27 @@ console.log(`  ${statics.length} fișiere statice (css, js, fonturi, desene .web
 for (const it of S.gallery || []) {
   const src = bestImage(it.src);
   if (!/\.webp$/i.test(src)) console.warn(`  atenție: ${src} nu are variantă .webp și nu e publicat - rulează python3 tools/webp.py`);
+}
+
+/* ---------- site.webmanifest: numele și iconița când site-ul e adăugat pe ecranul telefonului ---------- */
+{
+  const name = String(S.name || "").replace(/\s+/g, " ").trim();
+  const manifest = {
+    name: S.en.title || name,
+    short_name: name,
+    description: S.en.lead,
+    start_url: "/",
+    scope: "/",
+    display: "browser",
+    background_color: "#F6EFB9",
+    theme_color: "#F6EFB9",
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
+    ],
+  };
+  fs.writeFileSync(path.join(OUT, "site.webmanifest"), JSON.stringify(manifest, null, 2) + "\n");
+  console.log("  site.webmanifest");
 }
 
 /* ---------- _headers (Cloudflare): securitate + cache ----------
@@ -339,6 +360,7 @@ console.log("  _headers");
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#F6EFB9">
 <title>404 – ${name}</title>
 <link rel="stylesheet" href="/css/404.css">
 </head>

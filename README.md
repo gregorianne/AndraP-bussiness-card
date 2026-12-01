@@ -8,7 +8,7 @@ More to come! ^^ Versiune 1.1
 - **Prima pagină** (`/ro/`, `/en/`): prezentare scurtă, cu link-uri către GitHub și email; „Ce fac acum"; Portofoliu (carduri de proiect clickabile); Contact
 - **Galerie** (`/ro/galerie`, `/en/gallery`): desene într-o grilă; la click se deschid mărite, cu navigare prin săgeți, tastele ← → sau swipe pe mobil
 - Butoane RO / EN pe fiecare pagină și un buton ❚❚ / ▶ care oprește animațiile
-- Favicon cu monograma „AP"
+- Favicon cu monograma „AP", `site.webmanifest` și `theme-color` galben (bara browserului pe telefon)
 
 ## Tehnologii
 
@@ -34,13 +34,14 @@ tools/webp.py        # face din desene .webp (și .avif, dacă Pillow știe) la 
 tools/og.py          # generează og-ro.png / og-en.png (imaginea de la share)
 desene/              # desenele (PNG original + .webp)
 fonts/               # fontul Fraunces (.woff2) + licența OFL
-favicon.ico, favicon.png, apple-touch-icon.png   # iconițele site-ului
+favicon.ico, favicon.png, apple-touch-icon.png, icon-192.png   # iconițele site-ului
 og-ro.png, og-en.png # imaginea afișată când trimiți linkul (1200x630)
 
 dist/                # GENERAT de build.js, nu e în git - exact ce se publică:
   ro/, en/           #   paginile pe limbi: /ro/, /ro/galerie, /en/, /en/gallery
   _redirects         #   adrese greșite sau vechi -> adresa curată (ex. /en/galerie -> /en/gallery)
-  404.html           #   pagina pentru adrese inexistente
+  404.html           #   pagina pentru adrese inexistente, în stilul site-ului, cu link-uri spre /ro/ și /en/
+  site.webmanifest   #   nume, culoare și iconiță când site-ul e adăugat pe ecranul telefonului
   sitemap.xml, robots.txt  # lista paginilor pentru Google
   _headers           #   headere Cloudflare: securitate (HSTS, CSP...) + cache
   css/, js/          #   copii din src/css, src/js
