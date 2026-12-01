@@ -1,0 +1,11 @@
+/* Stilul paginii 404 (generată de build.js). */
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF}
+html{background:#F6EFB9;color:#1D2C5B;font-family:"Fraunces",Georgia,serif}
+body{display:grid;place-items:center;min-height:100vh;margin:0;padding:2rem;box-sizing:border-box;text-align:center}
+h1{font-weight:600;font-size:clamp(4rem,14vw,8rem);line-height:1;margin:0 0 1rem;letter-spacing:-.03em}
+p{font-size:1.2rem;margin:.3rem 0}
+.links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
+a{color:inherit;text-decoration:none;padding:.55rem 1.4rem .6rem;border:1.5px solid #1D2C5B;border-radius:2rem 2rem 2rem .4rem;transition:background .25s,color .25s}
+a:hover{background:#1D2C5B;color:#F6EFB9}
+:focus-visible{outline:3px solid #3A63B0;outline-offset:4px}

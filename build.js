@@ -100,8 +100,6 @@ function bestImage(src) {
 const isExternal = (u) => /^[a-z][a-z0-9+.-]*:/i.test(u);   // https:, mailto: ...
 const abs = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") ? u : "/" + u);   // "desene/1.webp" -> "/desene/1.webp"
 
-const COLORS = ["var(--blue)", "var(--coral)", "var(--green)", "var(--violet)", "var(--sun)"];
-
 /* butoanele RO / EN: câte un link pe limbă, într-un <nav>. Numele accesibil începe cu textul vizibil
    ("RO – Română"), limba curentă are aria-current="page" */
 function langSwitch(lang, page, T) {
@@ -192,7 +190,7 @@ function vars(lang, page) {
   v.title = esc(pageTitle(lang, page, name));        // după texte: T.title e doar titlul primei pagini
 
   v.paragraphs = (T.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("\n        ");
-  v.bullets = (T.bullets || []).map((b, i) => `<li style="--c:${COLORS[i % COLORS.length]}">${esc(b)}</li>`).join("");
+  v.bullets = (T.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("");   // culoarea bulinei: din CSS (nth-child)
   v.projects = (T.projects || []).map((p) => {
     let h = `<article class="box proj${p.link || p.page ? " has-link" : ""}"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>`;
     if (p.tags && p.tags.length) h += `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
@@ -222,7 +220,7 @@ function vars(lang, page) {
     const img = `<img src="${esc(abs(webp.fallback || src))}"${webp.set ? ` srcset="${esc(webp.set)}" sizes="${GALLERY_SIZES}"` : ""}` +
       ` alt="${esc(alt)}"${dim}${load} decoding="async">`;
     const pic = avif.set ? `<picture><source type="image/avif" srcset="${esc(avif.set)}" sizes="${GALLERY_SIZES}">${img}</picture>` : img;
-    return `<button type="button" class="shot" data-title="${esc(title)}" data-wm="${esc(watermark)}" data-full="${esc(abs(src))}"${fullAvif} style="animation-delay:${Math.min(i, 12) * 60}ms">` +
+    return `<button type="button" class="shot" data-title="${esc(title)}" data-wm="${esc(watermark)}" data-full="${esc(abs(src))}"${fullAvif}>` +
       pic + `</button>`;
   }).join("\n    ");
 
@@ -276,38 +274,54 @@ for (const lang of LANGS) {
 }
 
 /* ---------- fișiere statice copiate în dist/ ---------- */
-function copy(rel) {
-  fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, rel), path.join(OUT, rel));
+function copy(from, to = from) {
+  fs.mkdirSync(path.dirname(path.join(OUT, to)), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, from), path.join(OUT, to));
 }
 const listDir = (dir, re) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)) : [])
   .filter((f) => re.test(f)).map((f) => dir + "/" + f);
 const statics = [
+  ...listDir("src/css", /\.css$/i).map((f) => [f, f.replace(/^src\//, "")]),
+  ...listDir("src/js", /\.js$/i).map((f) => [f, f.replace(/^src\//, "")]),
   ...listDir("fonts", /\.woff2$/i),
   ...listDir("desene", /\.(webp|avif)$/i),
   ...["favicon.ico", "favicon.png", "apple-touch-icon.png"],
   ...LANGS.map((l) => `og-${l}.png`),
-].filter((f) => fs.existsSync(path.join(ROOT, f)));
-statics.forEach(copy);
-console.log(`  ${statics.length} fișiere statice (fonturi, desene .webp/.avif, iconițe, og-*.png)`);
+].map((f) => (Array.isArray(f) ? f : [f, f])).filter(([from]) => fs.existsSync(path.join(ROOT, from)));
+statics.forEach(([from, to]) => copy(from, to));
+console.log(`  ${statics.length} fișiere statice (css, js, fonturi, desene .webp/.avif, iconițe, og-*.png)`);
 // galeria publică doar .webp: un desen fără .webp ar lipsi de pe site
 for (const it of S.gallery || []) {
   const src = bestImage(it.src);
   if (!/\.webp$/i.test(src)) console.warn(`  atenție: ${src} nu are variantă .webp și nu e publicat - rulează python3 tools/webp.py`);
 }
 
-/* ---------- _headers (Cloudflare): securitate + cache ---------- */
+/* ---------- _headers (Cloudflare): securitate + cache ----------
+   CSP e încă „Report-Only": nu blochează nimic, doar raportează la /csp-report (Worker -> Logs).
+   Când Logs nu mai arată încălcări, schimbă numele headerului în Content-Security-Policy. */
+const CSP = [
+  "default-src 'self'",
+  "img-src 'self' data:",          // data: = cursorul-frunză din CSS
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "report-uri /csp-report",
+].join("; ");
 fs.writeFileSync(path.join(OUT, "_headers"), `/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy-Report-Only: ${CSP}
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
 /desene/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000
 
 /og-*
   Cache-Control: public, max-age=86400
@@ -326,18 +340,7 @@ console.log("  _headers");
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
 <title>404 – ${name}</title>
-<style>
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF}
-html{background:#F6EFB9;color:#1D2C5B;font-family:"Fraunces",Georgia,serif}
-body{display:grid;place-items:center;min-height:100vh;margin:0;padding:2rem;box-sizing:border-box;text-align:center}
-h1{font-weight:600;font-size:clamp(4rem,14vw,8rem);line-height:1;margin:0 0 1rem;letter-spacing:-.03em}
-p{font-size:1.2rem;margin:.3rem 0}
-.links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
-a{color:inherit;text-decoration:none;padding:.55rem 1.4rem .6rem;border:1.5px solid #1D2C5B;border-radius:2rem 2rem 2rem .4rem;transition:background .25s,color .25s}
-a:hover{background:#1D2C5B;color:#F6EFB9}
-:focus-visible{outline:3px solid #3A63B0;outline-offset:4px}
-</style>
+<link rel="stylesheet" href="/css/404.css">
 </head>
 <body>
 <main>

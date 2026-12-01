@@ -1,0 +1,151 @@
+/* Stilurile primei pagini (/ro/, /en/). Fișier separat, nu <style>, ca să meargă Content-Security-Policy. */
+/* Fraunces, găzduit pe site (fonts/, licență OFL). "optional": dacă fontul (preîncărcat) nu e gata
+   în primele ~100 ms, pagina rămâne cu Georgia până la următoarea vizită: textul nu mai sare și nu așteaptă. */
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:optional;src:url(/fonts/fraunces-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:optional;src:url(/fonts/fraunces-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+html.fx:not(.fx-ready) :is(h1,h2){visibility:hidden}
+/* elementele cu fade-in pornesc direct invizibile (nu de la vizibil la invizibil) */
+html.fx :is(.box,.link,footer,.ico){opacity:0;transform:translateY(8px)}
+html.fx :is(.box,.link,footer,.ico).in,html.fx-off :is(.box,.link,footer,.ico){opacity:1;transform:none}
+/* prima secțiune: caseta și iconițele sunt vizibile de la primul cadru; animația doar le ridică puțin */
+html.fx .hero :is(.box,.ico){opacity:1}
+:root{
+  --paper:#F6EFB9;      /* galben pal */
+  --ink:#1D2C5B;        /* albastru închis */
+  --blue:#3A63B0;
+  --mint:#BDE6D2;
+  --gold:#C7952F;
+  --coral:#E8765E;
+  --rose:#F0B8C6;
+  --green:#5E9C70;
+  --violet:#7F70B8;
+  --sun:#F2A63E;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --text:"Fraunces",Georgia,"Times New Roman",serif;
+  --art:min(52vw,660px);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);color:var(--ink);scroll-behavior:smooth}
+body{font-family:var(--text);font-size:1.125rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+main{position:relative}
+main:focus{outline:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.art{position:fixed;top:0;right:0;height:100vh;width:var(--art);pointer-events:none;z-index:0}
+
+.col{position:relative;overflow:hidden;padding:0 calc(var(--art) + 2rem) 0 clamp(2.5rem,9vw,8rem);max-width:calc(46rem + var(--art) + clamp(2.5rem,9vw,8rem) + 2rem)}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:3rem 0}
+h1{font-family:var(--display);font-weight:600;font-variation-settings:"opsz" 48;font-size:clamp(3.4rem,10vw,8rem);line-height:.95;letter-spacing:-.025em}
+h1 .hi{display:block;font-style:italic;font-weight:400;font-size:.38em;letter-spacing:0;line-height:1.3;margin-bottom:.5rem;color:var(--blue)}
+.lead{font-family:var(--display);font-size:clamp(1.25rem,2.4vw,1.6rem);line-height:1.4;font-weight:400;max-width:26em}
+
+section{position:relative;padding:clamp(5rem,16vh,10rem) 0}
+h2{font-family:var(--display);font-weight:500;font-size:clamp(1.8rem,3.4vw,2.4rem);line-height:1.15;margin-bottom:1.5rem}
+p+p{margin-top:1.1rem}
+.now{padding-top:clamp(3rem,10vh,7rem)}
+.contact{padding-top:clamp(2rem,6vh,4rem)}
+.now h2,.contact h2{font-size:clamp(2.4rem,5vw,3.8rem);margin-bottom:1.8rem}
+.now p,.contact p{max-width:34em;font-size:clamp(1.15rem,1.8vw,1.45rem);line-height:1.55}
+.now li{font-size:clamp(1.05rem,1.55vw,1.25rem)}
+.now li::before{top:1.4rem}
+.now ul:empty{display:none}
+.now ul{list-style:none;margin-top:2.2rem;padding:0;max-width:36rem}
+.now li{padding:.8rem 0 .8rem 1.6rem;position:relative;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.now li:last-child{border-bottom:0}
+.now li:nth-child(5n+1){--c:var(--blue)}.now li:nth-child(5n+2){--c:var(--coral)}.now li:nth-child(5n+3){--c:var(--green)}.now li:nth-child(5n+4){--c:var(--violet)}.now li:nth-child(5n){--c:var(--sun)}
+.now li::before{content:"";position:absolute;left:0;top:1.35rem;width:.6rem;height:.6rem;border-radius:50% 50% 50% 0;background:var(--c,var(--blue));transform:rotate(-45deg)}
+
+.work{padding-top:clamp(2rem,6vh,4rem)}
+.work h2{font-size:clamp(2.4rem,5vw,3.8rem);margin-bottom:1.8rem}
+.cards{display:grid;gap:1.6rem;max-width:36rem}
+.proj.box{width:100%}
+.proj h3{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.2;margin-bottom:.5rem}
+.proj p{font-size:clamp(1.02rem,1.5vw,1.2rem);line-height:1.5}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem .5rem;padding:0;margin-top:1rem}
+.tags li{font-size:.85rem;line-height:1;padding:.4rem .75rem .45rem;border:1px solid var(--blue);border-radius:1rem 1rem 1rem .25rem;background:color-mix(in srgb,var(--mint) 55%,transparent)}
+.proj-link{display:inline-block;margin-top:1rem;font-size:1.05rem;text-underline-offset:.25em}
+/* card cu link: tot cardul e clickabil (linkul se întinde peste el) */
+.proj.has-link{position:relative;transition:opacity .9s ease,transform .9s ease,background .25s,border-radius .25s}
+.proj.has-link .proj-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.proj.has-link:hover{background:rgba(255,255,255,.5);border-radius:.5rem 2rem 2rem 2rem}
+.proj.has-link:hover .proj-link{text-decoration-thickness:2px}
+.proj.has-link:has(.proj-link:focus-visible){outline:3px solid var(--blue)}
+.proj.has-link .proj-link:focus-visible{outline:0}
+.links{display:flex;flex-wrap:wrap;gap:1rem 1.2rem;margin-top:1.5rem}
+a{color:inherit}
+.link{font-family:var(--display);font-size:1.35rem;font-weight:400;text-decoration:none;padding:.55rem 1.5rem .6rem;border:1.5px solid var(--ink);border-radius:2rem 2rem 2rem .4rem;background:transparent;transition:background .25s,color .25s,border-radius .25s}
+.link:hover{background:var(--ink);color:var(--paper);border-radius:.4rem 2rem 2rem 2rem}
+.link.alt{border-color:var(--blue);background:var(--mint)}
+.link.alt:hover{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+/* link „sari la conținut": ascuns până primește focus cu Tab (accesibilitate, WCAG 2.4.1) */
+.skip{position:fixed;top:.75rem;left:.75rem;z-index:30;padding:.55rem 1.1rem;font:500 1rem var(--display);color:var(--paper);background:var(--ink);
+  border-radius:1.2rem 1.2rem 1.2rem .3rem;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,var(--paper))}
+
+.reveal{opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+.box{width:fit-content;max-width:100%;padding:1.5rem 1.9rem;margin-bottom:.5rem;
+  border:1.1px solid var(--gold);border-radius:2rem 2rem 2rem .5rem;
+  outline:1px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:7px;
+  background:rgba(255,255,255,.22)}
+.hero .box{margin-top:2rem}
+/* sus în dreapta: butonul de pauză + RO / EN */
+.top{position:fixed;top:1rem;right:1rem;z-index:5;display:flex;gap:.4rem;align-items:stretch}
+.lang,.anim{color:var(--ink);background:var(--paper);font:500 .9rem/1 var(--display);border:1.1px solid var(--gold);border-radius:1.2rem 1.2rem 1.2rem .3rem}
+.lang{display:flex;gap:.15rem;padding:.2rem}
+.lang a{padding:.5rem .75rem;border-radius:1rem 1rem 1rem .2rem;text-decoration:none;transition:background .25s}
+.lang a[aria-current]{background:var(--mint)}
+.lang a:not([aria-current]):hover{background:color-mix(in srgb,var(--mint) 45%,transparent)}
+.anim{display:grid;place-items:center;width:2.4rem;padding:0;cursor:pointer;transition:background .25s}
+.anim:hover{background:color-mix(in srgb,var(--mint) 45%,transparent)}
+.anim .i-play,.anim[aria-pressed="true"] .i-pause{display:none}
+.anim[aria-pressed="true"] .i-play{display:block}
+.anim svg{width:.85rem;height:.85rem;display:block}
+.mini{display:flex;gap:.7rem;margin-top:1.6rem}
+.ico{display:grid;place-items:center;width:2.6rem;height:2.6rem;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:1.3rem 1.3rem 1.3rem .3rem;transition:background .25s,color .25s,border-radius .25s}
+.ico svg{width:1.15rem;height:1.15rem;display:block}
+.ico:hover{background:var(--ink);color:var(--paper);border-radius:.3rem 1.3rem 1.3rem 1.3rem}
+.ico.reveal,.link.reveal{transition:opacity .9s ease,transform .9s ease,background .25s,color .25s,border-radius .25s}
+/* prima secțiune: fără fade (vizibilă imediat), doar o mică ridicare */
+.hero .reveal{opacity:1;transition:transform .5s ease}
+.hero .ico.reveal{transition:transform .5s ease,background .25s,color .25s,border-radius .25s}
+.tw-word{display:inline-block;white-space:nowrap}
+.tw-ch{opacity:0}
+.tw-ch.on{opacity:1}
+
+@media (max-width:720px){
+  .box{padding:1.1rem 1.25rem}
+  :root{--art:30vw}
+  .col{padding-right:calc(var(--art) + 1rem);padding-left:1.75rem}
+  body{font-size:1.05rem}
+  /* mobil: aceeași distanță între toate secțiunile */
+  .hero{min-height:auto;padding:5.5rem 0 0}
+  section,.now,.work,.contact{padding:4.5rem 0 0}
+  footer{padding:4rem 0 2.5rem}
+  /* panglica: înălțime fixă (nu se redimensionează când apare/dispare bara browserului) */
+  .art{height:100lvh}
+  /* „Ce fac acum" și „Portofoliu" au fundal propriu, pe toată lățimea, și trec PESTE panglică la scroll:
+     panglica se estompează deasupra lor și reapare la „Codul și contactul", fără să atingă textul.
+     Fiind doar CSS, urmează scroll-ul exact, fără întârziere. */
+  .now,.work{position:relative;z-index:1;margin-right:calc(-1 * var(--art) - 1rem);padding-right:1rem;background:var(--paper);
+    display:flow-root}   /* marginea ultimei casete rămâne ÎN secțiune (altfel iese afară și lasă o fâșie prin care se vede panglica) */
+  /* estompare doar la capetele zonei acoperite (sus la „Ce fac acum", jos la „Portofoliu"), nu și între ele */
+  .now{background:linear-gradient(to bottom,transparent,var(--paper) 3.5rem)}
+  .work{background:linear-gradient(to bottom,var(--paper) calc(100% - 3rem),transparent)}
+  .work{padding-bottom:3rem}
+  .contact{padding-top:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .link{transition:none}
+  html{scroll-behavior:auto}
+}
+/* animații oprite din buton: fără tranziții de apariție */
+html.paused .reveal{opacity:1;transform:none;transition:none}
+html.paused{scroll-behavior:auto}
+/* cursor: frunză verde închis (doar pe dispozitive cu mouse); vârful frunzei e punctul de click (7 7) */
+@media (hover:hover) and (pointer:fine){
+  html,a,button,.lang,.link,.ico{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='translate(16 16) rotate(-45) scale(.6 1)'%3E%3Cpath d='M0 -13C10.4 -5.2 10.4 5.2 0 13C-10.4 5.2 -10.4 -5.2 0 -13Z' fill='%232A5C3C' stroke='%23F6EFB9' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 -13L0 13' stroke='%23F6EFB9' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 7 7,auto}
+}
