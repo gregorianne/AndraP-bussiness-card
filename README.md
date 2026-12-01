@@ -43,8 +43,6 @@ galerie.html         # GENERAT: idem, pentru galerie (pentru link-uri vechi)
 3. `node build.js`
 4. `git add -A && git commit -m "..." && git push`
 
-Dacă șterg din greșeală `index.html` sau `galerie.html` din rădăcină, `node build.js` le reface.
-
 ## Cum funcționează
 
 - **Conținut și limbi:** textele, numele și link-urile sunt în `content.js` (`window.SITE`), separate de cod. `build.js` le scrie direct în HTML, câte o pagină pe limbă, deci textul apare imediat, fără placeholder. Butonul RO / EN e un link între cele două versiuni. Pagina din rădăcină trimite vizitatorul la ultima limbă vizitată (`localStorage`) sau, prima dată, la limba browserului.
@@ -58,11 +56,11 @@ Dacă șterg din greșeală `index.html` sau `galerie.html` din rădăcină, `no
 
 Codul e pe GitHub; site-ul e publicat din repo, la fiecare push. Paginile generate (`ro/`, `en/`, `index.html`) sunt incluse în repo, deci `node build.js` trebuie rulat înainte de commit.
 
-Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o cerere ca textele și desenele să nu fie folosite pentru antrenarea modelelor AI. Nu toate companiile o respectă.
+Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o cerere ca textele și desenele să nu fie folosite pentru antrenarea modelelor AI.
 
 ## Idei pentru mai târziu
 
-- Previzualizare la share (Open Graph), link de LinkedIn și CV
+- Previzualizare la share (Open Graph)
 - Imagini pentru proiecte
 - Build automat la publicare
 - Dark mode
