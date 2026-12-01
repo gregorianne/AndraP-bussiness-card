@@ -81,6 +81,44 @@ function langSwitch(lang, page, T) {
     `aria-label="${esc(T.switchLabel)}" title="${esc(T.switchLabel)}">${spans}</a>`;
 }
 
+/* <head>: descriere, adrese canonice / alternative pe limbi (pentru Google)
+   și Open Graph (previzualizarea la share pe WhatsApp, LinkedIn, Facebook, Discord...) */
+const OG_LOCALE = { ro: "ro_RO", en: "en_US" };
+function meta(lang, page, T, name) {
+  const site = String(S.siteUrl || "").replace(/\/+$/, "");
+  const file = page === "index.html" ? "" : page;
+  const title = page === "index.html" ? name : `${T.galleryTitle} – ${name}`;
+  const desc = page === "index.html" ? T.lead : T.galleryText;
+  const lines = [`<meta name="description" content="${esc(desc)}">`];
+  if (!site) {
+    console.warn("  atenție: lipsește siteUrl din content.js - fără Open Graph / adrese canonice");
+    const other = LANGS.find((l) => l !== lang);
+    lines.push(`<link rel="alternate" hreflang="${other}" href="../${other}/${file}">`);
+    return lines.join("\n");
+  }
+  const url = `${site}/${lang}/${file}`;
+  const img = `${site}/og-${lang}.png`;
+  lines.push(`<link rel="canonical" href="${esc(url)}">`);
+  for (const l of LANGS) lines.push(`<link rel="alternate" hreflang="${l}" href="${esc(`${site}/${l}/${file}`)}">`);
+  lines.push(`<link rel="alternate" hreflang="x-default" href="${esc(`${site}/${file}`)}">`);
+  lines.push(
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${esc(name)}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:url" content="${esc(url)}">`,
+    `<meta property="og:locale" content="${OG_LOCALE[lang]}">`,
+    ...LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`),
+    `<meta property="og:image" content="${esc(img)}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${esc(`${name} – ${T.lead}`)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+  );
+  if (!fs.existsSync(path.join(ROOT, `og-${lang}.png`))) console.warn(`  atenție: lipsește og-${lang}.png - rulează python3 tools/og.py`);
+  return lines.join("\n");
+}
+
 function vars(lang, page) {
   const T = S[lang];
   const name = String(S.name || "").replace(/\s+/g, " ").trim();
@@ -90,6 +128,7 @@ function vars(lang, page) {
     name: esc(name), github: esc(S.github), email: esc(S.email), footer: esc(S.footer),
     watermark: esc(watermark),
     langSwitch: langSwitch(lang, page, T),
+    meta: meta(lang, page, T, name),
   };
   for (const [k, val] of Object.entries(T)) if (typeof val === "string") v[k] = esc(val);
 
@@ -136,6 +175,14 @@ for (const lang of LANGS) {
 /* ---------- pagini de redirecționare în rădăcină ---------- */
 function redirect(page) {
   const target = page === "index.html" ? "" : page;
+  const name = String(S.name || "").replace(/\s+/g, " ").trim();
+  /* previzualizarea la share pentru adresa fără /ro/ sau /en/ (WhatsApp, LinkedIn etc. nu rulează scriptul de mai jos):
+     tag-urile Open Graph ale versiunii în engleză, dar cu adresa paginii acesteia */
+  const site = String(S.siteUrl || "").replace(/\/+$/, "");
+  const og = site ? meta("en", page, S.en, name).split("\n")
+    .filter((l) => /^<meta (property="og:|name="twitter:|name="description")/.test(l))
+    .map((l) => l.startsWith('<meta property="og:url"') ? `<meta property="og:url" content="${esc(`${site}/${target}`)}">` : l)
+    .join("\n") + "\n" : "";
   return `<!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -143,7 +190,8 @@ function redirect(page) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png">
-<title>${esc(String(S.name || "").replace(/\s+/g, " ").trim())}</title>
+<title>${esc(name)}</title>
+${og}
 <style>html{background:#F6EFB9;color:#1D2C5B;font-family:Georgia,serif}body{display:grid;place-items:center;min-height:100vh;margin:0}a{margin:0 .6rem}</style>
 <script>
 /* limba: ultima aleasă (localStorage), altfel limba browserului */

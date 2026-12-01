@@ -26,9 +26,11 @@ src/index.html       # șablonul primei pagini: structură, stiluri, scripturi
 src/galerie.html     # șablonul galeriei
 build.js             # generează paginile finale: node build.js
 tools/webp.py        # convertește desenele în .webp (mult mai mici)
+tools/og.py          # generează og-ro.png / og-en.png (imaginea de la share)
 desene/              # desenele (PNG original + .webp)
 fonts/               # fontul Fraunces (.woff2) + licența OFL
 favicon.ico, favicon.png, apple-touch-icon.png   # iconițele site-ului
+og-ro.png, og-en.png # imaginea afișată când trimiți linkul (1200x630)
 
 ro/, en/             # GENERATE de build.js - nu le edita de mână
 index.html           # GENERAT: trimite vizitatorul la /ro/ sau /en/
@@ -40,8 +42,9 @@ galerie.html         # GENERAT: idem, pentru galerie (pentru link-uri vechi)
 1. Editez textele în `content.js` (sau aspectul în `src/*.html`).
    Proiectele din Portofoliu sunt în `projects`, separat pe limbi; păstrez aceeași ordine în `ro` și `en`.
 2. Dacă am adăugat desene noi: le pun în `desene/`, le adaug în `gallery` din `content.js`, apoi rulez `python3 tools/webp.py` (are nevoie de Pillow).
-3. `node build.js`
-4. `git add -A && git commit -m "..." && git push`
+3. Dacă am schimbat numele, salutul sau descrierea de sus (`name`, `hi`, `lead`): `python3 tools/og.py`
+4. `node build.js`
+5. `git add -A && git commit -m "..." && git push`
 
 ## Cum funcționează
 
@@ -50,6 +53,7 @@ galerie.html         # GENERAT: idem, pentru galerie (pentru link-uri vechi)
 - **Panglica pe mobil:** stă pe loc la scroll, e mai lată și se mișcă mai lent. „Ce fac acum" și „Portofoliu" au fundal propriu, pe toată lățimea, și trec peste panglică: ea se vede doar în prima secțiune și la Contact, iar textul din mijloc folosește tot ecranul. Setările sunt în `src/index.html`, la `MOB={amp, width, speed}`.
 - **Efecte la încărcare și scroll:** titlurile se scriu literă cu literă (typewriter), iar textul și butoanele apar cu fade-in, cu `IntersectionObserver`. Elementele animate pornesc ascunse din CSS, ca să nu apară o clipă înainte de animație.
 - **Imagini:** desenele sunt servite ca WebP (de ~10 ori mai mici decât PNG-urile), cu lățimea și înălțimea scrise în HTML, ca grila să nu sară cât se încarcă. Primele 4 se încarcă imediat, restul doar când ajung aproape de ecran. În galeria mărită se preîncarcă desenele vecine.
+- **Previzualizare la share și Google:** fiecare pagină are tag-uri Open Graph (titlu, descriere, imagine `og-ro.png` / `og-en.png`), adresă canonică și legături `hreflang` între limbi. Adresele complete pornesc de la `siteUrl` din `content.js`; dacă site-ul se mută pe alt domeniu, schimbi doar acolo și rulezi `tools/og.py` + `build.js`.
 - **Accesibilitate:** dacă sistemul are „reduce motion" activat, animațiile sunt oprite și panglica rămâne statică. Titlurile au `aria-label` cu textul complet; butoanele din galerie au etichete în limba paginii.
 
 ## Publicare
@@ -60,7 +64,6 @@ Paginile pot fi indexate de motoarele de căutare. Au doar `noai, noimageai`, o 
 
 ## Idei pentru mai târziu
 
-- Previzualizare la share (Open Graph)
 - Imagini pentru proiecte
 - Build automat la publicare
 - Dark mode
