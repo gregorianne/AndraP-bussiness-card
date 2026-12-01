@@ -13,7 +13,7 @@ window.SITE = {
   /* ---- Date comune, la fel în ambele limbi ---- */
   name:   "Andra   P.",                         // apare în titlu, în tab-ul browserului și în footer
   github: "https://github.com/gregorianne",  // linkul butoanelor GitHub
-  email:  "axente.pop.andra@gmail.com",                        // adresa pentru butoanele de email
+  email:  "gregorianne@proton.me",                        // adresa pentru butoanele de email
   footer: "Andra A.P., FMI II",                   // textul din josul paginii
 
   /* ---- Galerie (pagina galerie.html) ----
