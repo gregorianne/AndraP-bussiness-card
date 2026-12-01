@@ -12,12 +12,18 @@
 {{preloads}}
 {{jsonld}}
 <script>
-/* dacă vor rula efectele (typewriter / fade-in), elementele animate pornesc ascunse,
-   ca să nu apară complet o clipă și apoi să dispară. Rețea de siguranță: 3 s. */
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){
-  document.documentElement.classList.add("fx");
-  window.fxSafety=setTimeout(function(){document.documentElement.classList.add("fx-ready","fx-off")},3000);
-}
+/* animații oprite? (butonul ❚❚ / ▶, ținut minte; implicit oprite dacă sistemul cere „reduce motion") */
+(function(){
+  var d=document.documentElement,a="";try{a=localStorage.getItem("anim")||""}catch(e){}
+  var paused=a?a==="paused":matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(paused)d.classList.add("paused");
+  /* dacă vor rula efectele (typewriter / fade-in), elementele animate pornesc ascunse,
+     ca să nu apară complet o clipă și apoi să dispară. Rețea de siguranță: 3 s. */
+  else if("IntersectionObserver" in window){
+    d.classList.add("fx");
+    window.fxSafety=setTimeout(function(){d.classList.add("fx-ready","fx-off")},3000);
+  }
+})();
 </script>
 <style>
 /* Fraunces, găzduit pe site (fonts/, licență OFL). "optional": dacă fontul (preîncărcat) nu e gata
@@ -50,11 +56,12 @@ html.fx .hero :is(.box,.ico){opacity:1}
 *{box-sizing:border-box;margin:0}
 html{background:var(--paper);color:var(--ink);scroll-behavior:smooth}
 body{font-family:var(--text);font-size:1.125rem;line-height:1.65;-webkit-font-smoothing:antialiased}
-main{position:relative;overflow:hidden}
+main{position:relative}
 main:focus{outline:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .art{position:fixed;top:0;right:0;height:100vh;width:var(--art);pointer-events:none;z-index:0}
 
-.col{position:relative;padding:0 calc(var(--art) + 2rem) 0 clamp(2.5rem,9vw,8rem);max-width:calc(46rem + var(--art) + clamp(2.5rem,9vw,8rem) + 2rem)}
+.col{position:relative;overflow:hidden;padding:0 calc(var(--art) + 2rem) 0 clamp(2.5rem,9vw,8rem);max-width:calc(46rem + var(--art) + clamp(2.5rem,9vw,8rem) + 2rem)}
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:3rem 0}
 h1{font-family:var(--display);font-weight:600;font-variation-settings:"opsz" 48;font-size:clamp(3.4rem,10vw,8rem);line-height:.95;letter-spacing:-.025em}
 h1 .hi{display:block;font-style:italic;font-weight:400;font-size:.38em;letter-spacing:0;line-height:1.3;margin-bottom:.5rem;color:var(--blue)}
@@ -111,11 +118,18 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   outline:1px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:7px;
   background:rgba(255,255,255,.22)}
 .hero .box{margin-top:2rem}
-.lang{position:fixed;top:1rem;right:1rem;z-index:5;display:flex;gap:.15rem;padding:.2rem;cursor:pointer;color:var(--ink);background:var(--paper);text-decoration:none;
-  font:500 .9rem/1 var(--display);border:1.1px solid var(--gold);border-radius:1.2rem 1.2rem 1.2rem .3rem}
-.lang span{padding:.5rem .75rem;border-radius:1rem 1rem 1rem .2rem;transition:background .25s}
-.lang span.on{background:var(--mint)}
-.lang:hover span:not(.on){background:color-mix(in srgb,var(--mint) 45%,transparent)}
+/* sus în dreapta: butonul de pauză + RO / EN */
+.top{position:fixed;top:1rem;right:1rem;z-index:5;display:flex;gap:.4rem;align-items:stretch}
+.lang,.anim{color:var(--ink);background:var(--paper);font:500 .9rem/1 var(--display);border:1.1px solid var(--gold);border-radius:1.2rem 1.2rem 1.2rem .3rem}
+.lang{display:flex;gap:.15rem;padding:.2rem}
+.lang a{padding:.5rem .75rem;border-radius:1rem 1rem 1rem .2rem;text-decoration:none;transition:background .25s}
+.lang a[aria-current]{background:var(--mint)}
+.lang a:not([aria-current]):hover{background:color-mix(in srgb,var(--mint) 45%,transparent)}
+.anim{display:grid;place-items:center;width:2.4rem;padding:0;cursor:pointer;transition:background .25s}
+.anim:hover{background:color-mix(in srgb,var(--mint) 45%,transparent)}
+.anim .i-play,.anim[aria-pressed="true"] .i-pause{display:none}
+.anim[aria-pressed="true"] .i-play{display:block}
+.anim svg{width:.85rem;height:.85rem;display:block}
 .mini{display:flex;gap:.7rem;margin-top:1.6rem}
 .ico{display:grid;place-items:center;width:2.6rem;height:2.6rem;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:1.3rem 1.3rem 1.3rem .3rem;transition:background .25s,color .25s,border-radius .25s}
 .ico svg{width:1.15rem;height:1.15rem;display:block}
@@ -154,6 +168,9 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   .link{transition:none}
   html{scroll-behavior:auto}
 }
+/* animații oprite din buton: fără tranziții de apariție */
+html.paused .reveal{opacity:1;transform:none;transition:none}
+html.paused{scroll-behavior:auto}
 /* cursor: frunză verde închis (doar pe dispozitive cu mouse); vârful frunzei e punctul de click (7 7) */
 @media (hover:hover) and (pointer:fine){
   html,a,button,.lang,.link,.ico{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='translate(16 16) rotate(-45) scale(.6 1)'%3E%3Cpath d='M0 -13C10.4 -5.2 10.4 5.2 0 13C-10.4 5.2 -10.4 -5.2 0 -13Z' fill='%232A5C3C' stroke='%23F6EFB9' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 -13L0 13' stroke='%23F6EFB9' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 7 7,auto}
@@ -162,20 +179,23 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
 </head>
 <body>
 <a class="skip" href="#main">{{skipLink}}</a>
-{{langSwitch}}
-<main id="main" tabindex="-1">
-  <canvas class="art" id="art" aria-hidden="true"></canvas>
+<div class="top">
+  <button type="button" class="anim" id="anim" aria-pressed="false" title="{{animPause}}"><span class="sr-only">{{animPause}}</span><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg></button>
+  {{langSwitch}}
+</div>
+<canvas class="art" id="art" aria-hidden="true"></canvas>
 
-  <div class="col">
+<div class="col">
     <header class="hero">
-      <h1><span class="hi">{{hi}}</span><span>{{name}}</span></h1>
+      <h1><span class="hi">{{hi}}</span> <span>{{name}}</span></h1>
       <div class="box"><p class="lead">{{lead}}</p></div>
       <div class="mini">
-        <a class="ico" href="{{github}}" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="ico" href="{{github}}"{{extLink}} aria-label="GitHub {{newTab}}" title="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
         <a class="ico" href="mailto:{{email}}" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
       </div>
     </header>
 
+  <main id="main" tabindex="-1">
     <section class="now" aria-labelledby="acum">
       <h2 id="acum">{{nowTitle}}</h2>
       <div class="box">
@@ -193,20 +213,22 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
       <h2 id="gasesti">{{contactTitle}}</h2>
       <div class="box"><p>{{contactText}}</p></div>
       <div class="links">
-        <a class="link" href="{{github}}">GitHub</a>
+        <a class="link" href="{{github}}"{{extLink}}>GitHub<span class="sr-only"> {{newTab}}</span></a>
         <a class="link alt" href="mailto:{{email}}">{{emailButton}}</a>
       </div>
     </section>
+  </main>
 
-    <footer>{{footer}}</footer>
-  </div>
-</main>
+  <footer>{{footer}}</footer>
+</div>
 
 
 <script>
 (function(){
-  var cv=document.getElementById("art"),ctx=cv.getContext("2d"),main=document.getElementById("main");
-  var calm=window.matchMedia("(prefers-reduced-motion: reduce)");
+  var cv=document.getElementById("art"),ctx=cv.getContext("2d"),main=document.querySelector(".col");
+  var root=document.documentElement;
+  /* „calm" = animații oprite (butonul ❚❚, sau „reduce motion" fără altă alegere): panglica stă pe loc */
+  var calm={get matches(){return root.classList.contains("paused")}};
   var P=["#BDE6D2","#3A63B0","#F0B8C6","#F2A63E","#E8765E","#5E9C70","#7F70B8","#F6EFB9","#DCEFE5","#1D2C5B"];
   var PAPER="#F6EFB9",GOLD="#C7952F";
   var OA={cx:.5,a1:.17,f1:330,p1:0,a2:.06,f2:120,p2:1,w:.155,dw:.05,fw:210,pw:2};
@@ -425,6 +447,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rebuild);
   if(window.ResizeObserver){var ro=new ResizeObserver(rebuild);ro.observe(main);ro.observe(cv)}
   resize();
+  window.ribbonKick=kick;
 })();
 </script>
 <script>
@@ -433,7 +456,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
    Se rulează o singură dată pentru fiecare element, prima dată când îl vezi.
    ============================================================ */
 (function(){
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+  if(document.documentElement.classList.contains("paused")||!("IntersectionObserver" in window))return;
 
   /* ---------- 1. FADE-IN ----------
      FADE_TARGETS = ce elemente apar cu fade (selectori CSS)
@@ -517,8 +540,26 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
 })();
 </script>
 <script>
+/* butonul ❚❚ / ▶: oprește sau pornește animațiile; alegerea rămâne pentru vizitele următoare */
+(function(){
+  var b=document.getElementById("anim"),d=document.documentElement;if(!b)return;
+  function sync(){b.setAttribute("aria-pressed",d.classList.contains("paused")?"true":"false")}
+  b.addEventListener("click",function(){
+    var paused=!d.classList.contains("paused");
+    d.classList.toggle("paused",paused);
+    try{localStorage.setItem("anim",paused?"paused":"playing")}catch(e){}
+    if(paused){   /* termină pe loc ce era în curs: titluri scrise, casete afișate */
+      d.classList.add("fx-ready","fx-off");
+      document.querySelectorAll(".tw-ch").forEach(function(c){c.classList.add("on")});
+      document.querySelectorAll(".reveal").forEach(function(c){c.classList.add("in")});
+    }
+    if(window.ribbonKick)window.ribbonKick();
+    sync();
+  });
+  sync();
+})();
 /* butonul RO / EN ține minte limba aleasă (cookie citit de Worker la "/" și "/galerie") */
-document.querySelectorAll("a.lang[data-lang]").forEach(function(a){
+document.querySelectorAll(".lang a[data-lang]").forEach(function(a){
   a.addEventListener("click",function(){document.cookie="lang="+a.getAttribute("data-lang")+"; Path=/; Max-Age=31536000; SameSite=Lax"});
 });
 </script>

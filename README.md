@@ -7,7 +7,7 @@ More to come! ^^ Versiune 1.1
 
 - **Prima pagină** (`/ro/`, `/en/`): prezentare scurtă, cu link-uri către GitHub și email; „Ce fac acum"; Portofoliu (carduri de proiect clickabile); Contact
 - **Galerie** (`/ro/galerie`, `/en/gallery`): desene într-o grilă; la click se deschid mărite, cu navigare prin săgeți, tastele ← → sau swipe pe mobil
-- Buton RO / EN pe fiecare pagină
+- Butoane RO / EN pe fiecare pagină și un buton ❚❚ / ▶ care oprește animațiile
 - Favicon cu monograma „AP"
 
 ## Tehnologii
@@ -61,7 +61,7 @@ dist/                # GENERAT de build.js, nu e în git - exact ce se publică:
 - **Efecte la încărcare și scroll:** titlurile se scriu literă cu literă (typewriter), iar textul și butoanele apar cu fade-in, cu `IntersectionObserver`. Elementele animate pornesc ascunse din CSS, ca să nu apară o clipă înainte de animație. În prima secțiune, numele e scris complet în ~400 ms, iar caseta și iconițele sunt vizibile de la primul cadru (se ridică doar puțin), ca pagina să pară gata imediat.
 - **Imagini:** desenele sunt servite ca WebP (de ~10 ori mai mici decât PNG-urile), cu `srcset`/`sizes`: în grilă browserul ia varianta de 400 px sau 800 px potrivită ecranului, iar imaginea mărită folosește originalul. Dacă există și `.avif`, sunt oferite printr-un `<picture>`. Lățimea și înălțimea sunt scrise în HTML, ca grila să nu sară cât se încarcă. Primele 4 se încarcă imediat, restul doar când ajung aproape de ecran. În galeria mărită se preîncarcă desenele vecine.
 - **Previzualizare la share și Google:** fiecare pagină are tag-uri Open Graph (titlu, descriere, imagine `og-ro.png` / `og-en.png`), adresă canonică și legături `hreflang` între limbi. Adresele complete pornesc de la `siteUrl` din `content.js`; dacă site-ul se mută pe alt domeniu, schimbi doar acolo și rulezi `tools/og.py` + `build.js`.
-- **Accesibilitate (WCAG):** contrastul textului e de cel puțin 4,5:1 peste tot. Primul Tab arată linkul „Sari la conținut”, apoi butonul RO / EN. Cât e deschisă o imagine în galerie, focusul rămâne în ea (restul paginii devine `inert`), iar la Esc revine pe desenul de pe care ai pornit. Dacă sistemul are „reduce motion” activat, animațiile sunt oprite și panglica rămâne statică. Titlurile au `aria-label` cu textul complet, iar butoanele au etichete în limba paginii.
+- **Accesibilitate (WCAG 2.2 AA):** contrastul textului e de cel puțin 4,5:1 peste tot. Structura e `header` (prima secțiune) → `main` → `footer`; primul Tab arată „Sari la conținut”. Butoanele RO / EN sunt un `<nav>` cu câte un link pe limbă: numele citit e „RO – Română”, cu `lang` corect și `aria-current="page"` pe limba curentă. Linkurile externe (GitHub) se deschid mereu într-o filă nouă și o anunță cititoarelor de ecran; săgețile sunt doar decor (`aria-hidden`), iar fiecare link „GitHub” spune și numele proiectului. Butonul ❚❚ / ▶ de lângă RO / EN oprește panglica și efectele (`aria-pressed`, ținut minte în `localStorage`; pornește oprit dacă sistemul cere „reduce motion”). În galerie, imaginea mărită e un `<dialog>` nativ deschis cu `showModal()`: focusul rămâne în el, Esc îl închide și focusul revine pe desen. Fiecare desen are un text alternativ „titlu: descriere” (`desc` în `content.js`).
 - **Google:** `build.js` generează `sitemap.xml` (cele 4 pagini, cu legăturile dintre limbi) și `robots.txt`, care arată unde e sitemap-ul. Prima pagină are și date structurate JSON-LD (`Person`: nume, descriere, GitHub, domenii din `knowsAbout`).
 
 ## Publicare

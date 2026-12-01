@@ -27,18 +27,39 @@ window.SITE = {
      Pune pozele în folderul "desene/" și adaugă câte o linie aici.
      Rulează apoi  python3 tools/webp.py  ca să facă variante .webp mici;
      build.js le folosește automat în locul PNG-urilor.
-     ro / en = descrierea pozei (apare la mărire și pentru cititoarele de ecran). */
+     ro / en = titlul pozei (apare la mărire și în tooltip);
+     desc = ce se vede în poză, pentru cititoarele de ecran (alt = "titlu: descriere"). */
   gallery: [
-     { src: "desene/1.png", ro: "Mesagerul", en: "The Messenger" },
-     { src: "desene/3.png", ro: "Studiu de culoare", en: "Saturated coloring study" },
-     { src: "desene/2.png", ro: "Studiu de chip masculin", en: "Male face study" },
-     { src: "desene/4.png", ro: "Studiu de profil feminin", en: "Female profile study" },
-     { src: "desene/5.png", ro: "Meet the artist", en: "Meet the artist" },
-     { src: "desene/6.png", ro: "Studiu de pozitie dinamica, Inktober", en: "Dynamic pose study, Inktober" },
-     { src: "desene/7.png", ro: "Van Gogh cu flori", en: "Van Gogh with sunflowers" },
-     { src: "desene/8.png", ro: "Schite diverse", en: "Sketches" },
-     { src: "desene/9.png", ro: "Pahar de fructe", en: "Strawberry cup" },
-     { src: "desene/10.png", ro: "Doodle in acuarela", en: "Watercolor doodle" }
+     { src: "desene/1.png", ro: "Mesagerul", en: "The Messenger",
+       desc: { ro: "portret digital al unui băiețel cu bonetă de hârtie, care ține un ziar rulat și privește surprins",
+               en: "digital portrait of a little boy in a paper cap, holding a rolled-up newspaper and looking surprised" } },
+     { src: "desene/3.png", ro: "Studiu de culoare", en: "Saturated coloring study",
+       desc: { ro: "un bulldog alb pictat în roz și violet saturat, pe fundal verde cu galben",
+               en: "a white bulldog painted in saturated pinks and purples against a green and yellow background" } },
+     { src: "desene/2.png", ro: "Studiu de chip masculin", en: "Male face study",
+       desc: { ro: "schiță în creion a unui chip de bărbat, într-un caiet cu spirală",
+               en: "pencil sketch of a man's face in a spiral sketchbook" } },
+     { src: "desene/4.png", ro: "Studiu de profil feminin", en: "Female profile study",
+       desc: { ro: "profilul unei femei cu părul roz și o bandă de culoare peste ochi, pe fundal verde-mentă",
+               en: "profile of a woman with pink hair and a band of colour across her eyes, on a mint-green background" } },
+     { src: "desene/5.png", ro: "Meet the artist", en: "Meet the artist",
+       desc: { ro: "autoportret: o fată cu părul lung și castaniu, așezată, care desenează cu creionul",
+               en: "self-portrait: a girl with long brown hair, sitting and drawing with a pencil" } },
+     { src: "desene/6.png", ro: "Studiu de poziție dinamică, Inktober", en: "Dynamic pose study, Inktober",
+       desc: { ro: "desen în tuș alb-negru al unei figuri care dansează",
+               en: "black-and-white ink drawing of a dancing figure" } },
+     { src: "desene/7.png", ro: "Van Gogh cu flori", en: "Van Gogh with sunflowers",
+       desc: { ro: "Van Gogh în sacou albastru, cu un buchet de floarea-soarelui",
+               en: "Van Gogh in a blue jacket, holding a bunch of sunflowers" } },
+     { src: "desene/8.png", ro: "Schițe diverse", en: "Sketches",
+       desc: { ro: "pagină de schițe în creion, cu chipuri și siluete și pete de galben",
+               en: "sketchbook page of pencil faces and figures with touches of yellow" } },
+     { src: "desene/9.png", ro: "Pahar de fructe", en: "Strawberry cup",
+       desc: { ro: "un pahar cu căpșuni și frișcă, desenat în culori calde",
+               en: "a glass of strawberries and whipped cream, drawn in warm colours" } },
+     { src: "desene/10.png", ro: "Doodle în acuarelă", en: "Watercolor doodle",
+       desc: { ro: "un burger cu chiflă în formă de pisică, salată și ou ochi",
+               en: "a burger with a cat-shaped bun, lettuce and a fried egg" } }
   ],
 
   /* ---- Română ---- */
@@ -94,7 +115,9 @@ window.SITE = {
     emailButton:  "Scrie-mi",
 
     skipLink:    "Sari la conținut",
-    switchLabel: "Switch to English"        // textul pentru cititoarele de ecran la butonul de limbă
+    langNav:     "Limba site-ului",          // eticheta (pentru cititoarele de ecran) a butoanelor RO / EN
+    newTab:      "(se deschide într-o filă nouă)",
+    animPause:   "Oprește animațiile"        // butonul ❚❚ / ▶ de lângă RO / EN
   },
 
   /* ---- English ---- */
@@ -150,6 +173,8 @@ window.SITE = {
     emailButton:  "Email me",
 
     skipLink:    "Skip to content",
-    switchLabel: "Schimbă limba în română"
+    langNav:     "Site language",
+    newTab:      "(opens in a new tab)",
+    animPause:   "Pause animations"
   }
 };

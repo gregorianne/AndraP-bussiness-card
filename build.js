@@ -26,6 +26,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const LANGS = ["ro", "en"];
 const LANG_NAMES = { ro: "RO", en: "EN" };
+const LANG_FULL = { ro: "Română", en: "English" };
 
 /* paginile site-ului și adresa fiecăreia pe limbi (aceleași adrese ca în worker/index.mjs) */
 const PAGES = [
@@ -101,12 +102,16 @@ const abs = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") ? u 
 
 const COLORS = ["var(--blue)", "var(--coral)", "var(--green)", "var(--violet)", "var(--sun)"];
 
+/* butoanele RO / EN: câte un link pe limbă, într-un <nav>. Numele accesibil începe cu textul vizibil
+   ("RO – Română"), limba curentă are aria-current="page" */
 function langSwitch(lang, page, T) {
-  const other = LANGS.find((l) => l !== lang);
-  const spans = LANGS.map((l) => `<span${l === lang ? ' class="on"' : ""}>${LANG_NAMES[l]}</span>`).join("");
-  return `<a class="lang" href="${pageUrl(other, page.id)}" hreflang="${other}" data-lang="${other}" ` +
-    `aria-label="${esc(T.switchLabel)}" title="${esc(T.switchLabel)}">${spans}</a>`;
+  const links = LANGS.map((l) => `<a href="${pageUrl(l, page.id)}" hreflang="${l}" lang="${l}" data-lang="${l}"` +
+    `${l === lang ? ' aria-current="page"' : ""}>${LANG_NAMES[l]}<span class="sr-only"> – ${LANG_FULL[l]}</span></a>`).join("");
+  return `<nav class="lang" aria-label="${esc(T.langNav)}">${links}</nav>`;
 }
+
+/* link extern: se deschide mereu într-o filă nouă și o anunță cititoarelor de ecran */
+const newTabAttrs = ' target="_blank" rel="noopener"';
 
 /* <head>: descriere, adrese canonice / alternative pe limbi (pentru Google)
    și Open Graph (previzualizarea la share pe WhatsApp, LinkedIn, Facebook, Discord...) */
@@ -179,6 +184,7 @@ function vars(lang, page) {
     langSwitch: langSwitch(lang, page, T),
     meta: meta(lang, page, T, name),
     homeUrl: pageUrl(lang, "home"),
+    extLink: newTabAttrs,
     preloads: fontPreloads(lang),
     jsonld: page.id === "home" ? personJsonLd(lang, name) : "",
   };
@@ -193,7 +199,10 @@ function vars(lang, page) {
     const href = p.page ? pageUrl(lang, p.page) : p.link;
     if (href) {
       const ext = /^https?:/.test(href);
-      h += `<a class="proj-link" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(p.linkText || "GitHub →")}</a>`;
+      const text = String(p.linkText || "GitHub").replace(/\s*[→↗]\s*$/, "");    // săgeata e doar decor
+      const sr = (ext || !p.linkText ? ` ${p.name}` : "") + (ext ? ` ${T.newTab}` : "");
+      h += `<a class="proj-link" href="${esc(href)}"${ext ? newTabAttrs : ""}>${esc(text)}` +
+        `${sr ? `<span class="sr-only">:${esc(sr)}</span>` : ""}<span aria-hidden="true"> →</span></a>`;
     }
     return h + "</article>";
   }).join("\n      ");
@@ -202,7 +211,9 @@ function vars(lang, page) {
     const src = bestImage(it.src);
     const size = imageSize(path.join(ROOT, src));
     if (!size) console.warn(`  atenție: nu găsesc imaginea ${src}`);
-    const alt = it[lang] || it.ro || it.en || "";
+    const title = it[lang] || it.ro || it.en || "";
+    const desc = it.desc && (it.desc[lang] || it.desc.ro || it.desc.en);
+    const alt = desc ? `${title}: ${desc}` : title;
     const dim = size ? ` width="${size.w}" height="${size.h}"` : "";
     const load = i < 4 ? ' fetchpriority="' + (i === 0 ? "high" : "auto") + '"' : ' loading="lazy"';
     const webp = srcset(src, "webp", size), avif = srcset(src, "avif", size);
@@ -211,7 +222,7 @@ function vars(lang, page) {
     const img = `<img src="${esc(abs(webp.fallback || src))}"${webp.set ? ` srcset="${esc(webp.set)}" sizes="${GALLERY_SIZES}"` : ""}` +
       ` alt="${esc(alt)}"${dim}${load} decoding="async">`;
     const pic = avif.set ? `<picture><source type="image/avif" srcset="${esc(avif.set)}" sizes="${GALLERY_SIZES}">${img}</picture>` : img;
-    return `<button type="button" class="shot" data-wm="${esc(watermark)}" data-full="${esc(abs(src))}"${fullAvif} style="animation-delay:${Math.min(i, 12) * 60}ms">` +
+    return `<button type="button" class="shot" data-title="${esc(title)}" data-wm="${esc(watermark)}" data-full="${esc(abs(src))}"${fullAvif} style="animation-delay:${Math.min(i, 12) * 60}ms">` +
       pic + `</button>`;
   }).join("\n    ");
 
