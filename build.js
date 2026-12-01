@@ -96,7 +96,7 @@ function vars(lang, page) {
   v.paragraphs = (T.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("\n        ");
   v.bullets = (T.bullets || []).map((b, i) => `<li style="--c:${COLORS[i % COLORS.length]}">${esc(b)}</li>`).join("");
   v.projects = (T.projects || []).map((p) => {
-    let h = `<article class="box proj"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>`;
+    let h = `<article class="box proj${p.link ? " has-link" : ""}"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>`;
     if (p.tags && p.tags.length) h += `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     if (p.link) {
       const ext = /^https?:/.test(p.link);

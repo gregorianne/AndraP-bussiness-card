@@ -47,6 +47,8 @@ window.SITE = {
     galleryText:  "Desene, grafică și character design.",
     galleryBack:  "← Înapoi",
     galleryClose: "Închide",
+    galleryPrev:  "Desenul anterior",
+    galleryNext:  "Desenul următor",
     galleryEmpty: "Desenele vin în curând.",
     galleryRights: "Toate drepturile rezervate.",
     projects: [
@@ -66,8 +68,8 @@ window.SITE = {
              {
         name: "Toy Network",
         text: "Rețea de socializare în Java, construită cu principii OOP: clase, moștenire, interfețe, colecții și fișiere.",
-        tags: ["Java", "OOP"]
-        // link: "https://github.com/gregorianne/NUME-REPO",   <- adaugă linkul repo-ului când îl ai
+        tags: ["Java", "OOP"],
+        link: "https://github.com/gregorianne/ToyNetworkMAP"
       },
     ],
 
@@ -99,14 +101,16 @@ window.SITE = {
     galleryText:  "Drawings, graphic design and character design.",
     galleryBack:  "← Back",
     galleryClose: "Close",
+    galleryPrev:  "Previous drawing",
+    galleryNext:  "Next drawing",
     galleryEmpty: "Drawings coming soon.",
     galleryRights: "All rights reserved.",
     projects: [
       {
         name: "Toy Network",
         text: "Social network in Java, built with OOP principles: classes, inheritance, interfaces, collections and files.",
-        tags: ["Java", "OOP"]
-        // link: "https://github.com/gregorianne/REPO-NAME",   <- add the repo link when you have it
+        tags: ["Java", "OOP"],
+        link: "https://github.com/gregorianne/ToyNetworkMAP"
       },
       {
         name: "Portfolio website",

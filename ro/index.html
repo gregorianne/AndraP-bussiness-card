@@ -81,6 +81,13 @@ p+p{margin-top:1.1rem}
 .tags{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem .5rem;padding:0;margin-top:1rem}
 .tags li{font-size:.85rem;line-height:1;padding:.4rem .75rem .45rem;border:1px solid var(--blue);border-radius:1rem 1rem 1rem .25rem;background:color-mix(in srgb,var(--mint) 55%,transparent)}
 .proj-link{display:inline-block;margin-top:1rem;font-size:1.05rem;text-underline-offset:.25em}
+/* card cu link: tot cardul e clickabil (linkul se întinde peste el) */
+.proj.has-link{position:relative;transition:opacity .9s ease,transform .9s ease,background .25s,border-radius .25s}
+.proj.has-link .proj-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.proj.has-link:hover{background:rgba(255,255,255,.5);border-radius:.5rem 2rem 2rem 2rem}
+.proj.has-link:hover .proj-link{text-decoration-thickness:2px}
+.proj.has-link:has(.proj-link:focus-visible){outline:3px solid var(--blue)}
+.proj.has-link .proj-link:focus-visible{outline:0}
 .links{display:flex;flex-wrap:wrap;gap:1rem 1.2rem;margin-top:1.5rem}
 a{color:inherit}
 .link{font-family:var(--display);font-size:1.35rem;font-weight:400;text-decoration:none;padding:.55rem 1.5rem .6rem;border:1.5px solid var(--ink);border-radius:2rem 2rem 2rem .4rem;background:transparent;transition:background .25s,color .25s,border-radius .25s}
@@ -158,9 +165,9 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
 
     <section class="work" aria-labelledby="proiecte">
       <h2 id="proiecte">Portofoliu</h2>
-      <div class="cards"><article class="box proj"><h3>Galerie de desene</h3><p>Desen, grafică și character design, adunate într-o pagină separată.</p><ul class="tags"><li>Desen</li><li>Character design</li><li>Krita</li></ul><a class="proj-link" href="galerie.html">Vezi galeria →</a></article>
-      <article class="box proj"><h3>Site-portofoliu</h3><p>Site de 2 pagini, în română și engleză, cu panglică patchwork animată pe canvas și efecte la scroll. Publicat pe GitHub Pages.</p><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas</li></ul><a class="proj-link" href="https://github.com/gregorianne/AndraP-bussiness-card" target="_blank" rel="noopener">GitHub →</a></article>
-      <article class="box proj"><h3>Toy Network</h3><p>Rețea de socializare în Java, construită cu principii OOP: clase, moștenire, interfețe, colecții și fișiere.</p><ul class="tags"><li>Java</li><li>OOP</li></ul></article></div>
+      <div class="cards"><article class="box proj has-link"><h3>Galerie de desene</h3><p>Desen, grafică și character design, adunate într-o pagină separată.</p><ul class="tags"><li>Desen</li><li>Character design</li><li>Krita</li></ul><a class="proj-link" href="galerie.html">Vezi galeria →</a></article>
+      <article class="box proj has-link"><h3>Site-portofoliu</h3><p>Site de 2 pagini, în română și engleză, cu panglică patchwork animată pe canvas și efecte la scroll. Publicat pe GitHub Pages.</p><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas</li></ul><a class="proj-link" href="https://github.com/gregorianne/AndraP-bussiness-card" target="_blank" rel="noopener">GitHub →</a></article>
+      <article class="box proj has-link"><h3>Toy Network</h3><p>Rețea de socializare în Java, construită cu principii OOP: clase, moștenire, interfețe, colecții și fișiere.</p><ul class="tags"><li>Java</li><li>OOP</li></ul><a class="proj-link" href="https://github.com/gregorianne/ToyNetworkMAP" target="_blank" rel="noopener">GitHub →</a></article></div>
     </section>
 
     <section class="contact" aria-labelledby="gasesti">
