@@ -7,20 +7,29 @@
 <title>{{name}}</title>
 <meta name="description" content="{{lead}}">
 <link rel="alternate" hreflang="{{otherLang}}" href="../{{otherLang}}/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fraunces-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 try{localStorage.setItem("lang","{{lang}}")}catch(e){}
 /* dacă vor rula efectele (typewriter / fade-in), elementele animate pornesc ascunse,
    ca să nu apară complet o clipă și apoi să dispară. Rețea de siguranță: 3 s. */
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){
   document.documentElement.classList.add("fx");
-  setTimeout(function(){document.documentElement.classList.add("fx-ready")},3000);
+  window.fxSafety=setTimeout(function(){document.documentElement.classList.add("fx-ready","fx-off")},3000);
 }
 </script>
 <style>
-html.fx:not(.fx-ready) :is(h1,h2,.box,.link,footer,.ico){visibility:hidden}
+/* Fraunces, găzduit pe site (fonts/, licență OFL). "block": textul așteaptă fontul
+   (de obicei câteva zeci de ms, fiind preîncărcat), în loc să apară cu alt font și să sară. */
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:block;src:url(../fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:block;src:url(../fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:block;src:url(../fonts/fraunces-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:block;src:url(../fonts/fraunces-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+html.fx:not(.fx-ready) :is(h1,h2){visibility:hidden}
+/* elementele cu fade-in pornesc direct invizibile (nu de la vizibil la invizibil) */
+html.fx :is(.box,.link,footer,.ico){opacity:0;transform:translateY(8px)}
+html.fx :is(.box,.link,footer,.ico).in,html.fx-off :is(.box,.link,footer,.ico){opacity:1;transform:none}
 :root{
   --paper:#F6EFB9;      /* galben pal */
   --ink:#1D2C5B;        /* albastru închis */
@@ -98,6 +107,9 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
 .ico svg{width:1.15rem;height:1.15rem;display:block}
 .ico:hover{background:var(--ink);color:var(--paper);border-radius:.3rem 1.3rem 1.3rem 1.3rem}
 .ico.reveal,.link.reveal{transition:opacity .9s ease,transform .9s ease,background .25s,color .25s,border-radius .25s}
+/* prima secțiune: fade-in cu 35% mai rapid */
+.hero .reveal{transition-duration:.585s}
+.hero .ico.reveal{transition-duration:.585s,.585s,.25s,.25s,.25s}
 .tw-word{display:inline-block;white-space:nowrap}
 .tw-ch{opacity:0}
 .tw-ch.on{opacity:1}
@@ -107,6 +119,9 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   :root{--art:30vw}
   .col{padding-right:calc(var(--art) + 1rem);padding-left:1.75rem}
   body{font-size:1.05rem}
+  /* mobil: prima parte nu mai ocupă tot ecranul, ca „Ce fac acum" să urmeze imediat */
+  .hero{min-height:auto;padding:5.5rem 0 0}
+  .now{padding-top:3rem}
 }
 @media (prefers-reduced-motion:reduce){
   .link{transition:none}
@@ -302,7 +317,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     if(t0===null)t0=now;
     var el=(now-t0)/1000;
     var t=calm.matches?0:el;
-    var k=calm.matches?1:Math.min(1,el/2.2),u=1-Math.pow(1-k,3);
+    var k=calm.matches?1:Math.min(1,el/1.43),u=1-Math.pow(1-k,3);
     var y0=window.scrollY,ys=[];
     if(M.a<.01&&M.ta){M.x=M.tx;M.y=M.ty}            /* prima apariție: nu „zboară" panglica de la 0 */
     M.x+=(M.tx-M.x)*.14;M.y+=(M.ty-M.y)*.14;M.a+=(M.ta-M.a)*.08;
@@ -366,7 +381,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
      HERO_DELAY   = cât așteaptă textul din prima secțiune, ca să apuce să se scrie numele
      Cât de lent/mare e fade-ul: în CSS, la .reveal (transition și translateY). */
   var FADE_TARGETS=".box, .link, footer, .ico";
-  var FADE_STAGGER=90, HERO_DELAY=1400;
+  var FADE_STAGGER=90, HERO_DELAY=910;   /* prima secțiune: 35% mai rapid (era 1400) */
 
   /* Elementele din afara primului ecran (hero) se animă abia după ce utilizatorul dă primul scroll,
      ca să nu se vadă animația la pornirea site-ului. */
@@ -381,7 +396,8 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     entries.forEach(function(en){
       if(!en.isIntersecting)return;
       var el=en.target;fadeIO.unobserve(el);
-      var wait=(el.closest(".hero")?HERO_DELAY:0)+(n++)*FADE_STAGGER;
+      var hero=!!el.closest(".hero");
+      var wait=(hero?HERO_DELAY:0)+(n++)*(hero?Math.round(FADE_STAGGER*.65):FADE_STAGGER);
       setTimeout(function(){el.classList.add("in")},wait);
     });
   },{threshold:.2,rootMargin:"0px 0px -12% 0px"});
@@ -397,7 +413,8 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
      TYPE_SPEED   = milisecunde între litere (mai mic = mai repede)
      TYPE_START   = întârzierea titlului din prima secțiune (numele) */
   var TYPE_TARGETS="h1, h2";
-  var TYPE_SPEED=55, TYPE_START=700;
+  var TYPE_SPEED=55, TYPE_START=455;   /* TYPE_START: 35% mai rapid (era 700) */
+  var HERO_TYPE_SPEED=36;              /* viteza pentru numele din prima secțiune (35% mai rapid decât 55) */
 
   function split(node,chars){
     Array.prototype.slice.call(node.childNodes).forEach(function(c){
@@ -422,8 +439,8 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     entries.forEach(function(en){
       if(!en.isIntersecting)return;
       var h=en.target;typeIO.unobserve(h);h._typed=true;
-      var start=h.tagName==="H1"?TYPE_START:0;
-      h._chars.forEach(function(s,i){setTimeout(function(){s.classList.add("on")},start+i*TYPE_SPEED)});
+      var hero=h.tagName==="H1",start=hero?TYPE_START:0,speed=hero?HERO_TYPE_SPEED:TYPE_SPEED;
+      h._chars.forEach(function(s,i){setTimeout(function(){s.classList.add("on")},start+i*speed)});
     });
   },{threshold:.6,rootMargin:"0px 0px -8% 0px"});
   var lateType=[];
@@ -434,6 +451,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   });
   afterFirstScroll(function(){lateType.forEach(function(h){typeIO.observe(h)})});
   /* totul e pregătit (litere ascunse, clase .reveal puse): elementele pot fi afișate */
+  clearTimeout(window.fxSafety);
   document.documentElement.classList.add("fx-ready");
 })();
 </script>

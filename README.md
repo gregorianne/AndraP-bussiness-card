@@ -16,7 +16,7 @@ More to come! ^^ Versiune 1.1
 - JavaScript simplu (vanilla), fără biblioteci
 - Un script Node fără dependențe (`build.js`) care pune textele direct în pagini
 - `<canvas>` pentru panglica animată
-- Fonturi: Fraunces și Hanken Grotesk, încărcate din Google Fonts
+- Font: Fraunces, găzduit chiar pe site (`fonts/`, licență OFL), preîncărcat ca textul să nu-și schimbe fontul după afișare
 
 ## Structura
 
@@ -27,6 +27,7 @@ src/galerie.html  # șablonul galeriei
 build.js          # generează paginile finale: node build.js
 tools/webp.py     # convertește desenele în .webp (mult mai mici)
 desene/           # desenele (PNG original + .webp)
+fonts/            # fontul Fraunces (.woff2) + licența OFL
 
 ro/, en/          # GENERATE de build.js - nu le edita de mână
 index.html        # GENERAT: trimite vizitatorul la /ro/ sau /en/
@@ -56,4 +57,3 @@ Pagina conține `<meta name="robots" content="noindex">`, deci nu e indexată de
 
 - Secțiune de proiecte, cu link-uri către repo-uri
 - Galerie de artă
-- Fonturi găzduite local, în loc de Google Fonts
