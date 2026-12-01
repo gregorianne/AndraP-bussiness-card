@@ -107,10 +107,11 @@ window.SITE = {
     galleryRights: "All rights reserved.",
     projects: [
       {
-        name: "Toy Network",
-        text: "Social network in Java, built with OOP principles: classes, inheritance, interfaces, collections and files.",
-        tags: ["Java", "OOP"],
-        link: "https://github.com/gregorianne/ToyNetworkMAP"
+        name: "Drawing gallery",
+        text: "Drawing, graphic design and character design, collected on a separate page.",
+        tags: ["Drawing", "Character design", "Krita"],
+        link: "galerie.html",
+        linkText: "View the gallery →"
       },
       {
         name: "Portfolio website",
@@ -119,11 +120,10 @@ window.SITE = {
         link: "https://github.com/gregorianne/AndraP-bussiness-card"
       },
       {
-        name: "Drawing gallery",
-        text: "Drawing, graphic design and character design, collected on a separate page.",
-        tags: ["Drawing", "Character design", "Krita"],
-        link: "galerie.html",
-        linkText: "View the gallery →"
+        name: "Toy Network",
+        text: "Social network in Java, built with OOP principles: classes, inheritance, interfaces, collections and files.",
+        tags: ["Java", "OOP"],
+        link: "https://github.com/gregorianne/ToyNetworkMAP"
       }
     ],
 
