@@ -6,6 +6,9 @@
    - Fiecare rând de text se termină cu virgulă.
    - Poți adăuga sau șterge paragrafe și puncte din liste, oricâte vrei.
    - Păstrează ambele limbi (ro și en), cu aceleași câmpuri.
+
+   DUPĂ ORICE MODIFICARE rulează:   node build.js
+   (scrie textele direct în ro/*.html și en/*.html), apoi dă commit + push.
    ============================================================ */
 
 window.SITE = {
@@ -18,6 +21,8 @@ window.SITE = {
 
   /* ---- Galerie (pagina galerie.html) ----
      Pune pozele în folderul "desene/" și adaugă câte o linie aici.
+     Rulează apoi  python3 tools/webp.py  ca să facă variante .webp mici;
+     build.js le folosește automat în locul PNG-urilor.
      ro / en = descrierea pozei (apare la mărire și pentru cititoarele de ecran). */
   gallery: [
      { src: "desene/1.png", ro: "Mesagerul", en: "The Messenger" },

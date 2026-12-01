@@ -1,0 +1,163 @@
+/* ============================================================
+   BUILD: generează paginile finale din content.js + src/*.html
+
+   Rulare (din folderul proiectului):   node build.js
+
+   Rezultat:
+     ro/index.html   ro/galerie.html
+     en/index.html   en/galerie.html
+     index.html, galerie.html  -> redirecționează spre limba vizitatorului
+
+   Nu edita fișierele din ro/ și en/: sunt rescrise la fiecare build.
+   Textele se schimbă în content.js, aspectul în src/*.html.
+   ============================================================ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = __dirname;
+const LANGS = ["ro", "en"];
+const LANG_NAMES = { ro: "RO", en: "EN" };
+
+/* ---------- citește content.js (setează window.SITE) ---------- */
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "content.js"), "utf8"), sandbox, { filename: "content.js" });
+const S = sandbox.window.SITE;
+if (!S) throw new Error("content.js nu definește window.SITE");
+for (const l of LANGS) if (!S[l]) throw new Error(`content.js: lipsește secțiunea "${l}"`);
+
+/* ---------- utilitare ---------- */
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+function render(tpl, vars, file) {
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    if (!(k in vars)) throw new Error(`${file}: câmpul {{${k}}} nu există`);
+    return vars[k];
+  });
+}
+
+/* dimensiunea unei imagini PNG / WebP / JPEG, ca pagina să-i rezerve locul înainte să se încarce */
+function imageSize(file) {
+  let b;
+  try { b = fs.readFileSync(file); } catch (e) { return null; }
+  if (b.toString("ascii", 1, 4) === "PNG") return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+    const chunk = b.toString("ascii", 12, 16);
+    if (chunk === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (chunk === "VP8 ") return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === "VP8L") { const n = b.readUInt32LE(21); return { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 }; }
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i < b.length - 9;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1], len = b.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+
+/* folosește varianta .webp dacă există lângă original */
+function bestImage(src) {
+  const webp = src.replace(/\.(png|jpe?g)$/i, ".webp");
+  return webp !== src && fs.existsSync(path.join(ROOT, webp)) ? webp : src;
+}
+
+const isExternal = (u) => /^[a-z][a-z0-9+.-]*:/i.test(u);   // https:, mailto: ...
+const rel = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") ? u : "../" + u);
+// link-urile din content.js către pagini ale site-ului (ex. "galerie.html") rămân în folderul limbii
+const pageLink = (u) => (isExternal(u) || u.startsWith("/") || u.startsWith("#") || /\.html?(#|$)/.test(u) ? u : "../" + u);
+
+const COLORS = ["var(--blue)", "var(--coral)", "var(--green)", "var(--violet)", "var(--sun)"];
+
+function langSwitch(lang, page, T) {
+  const other = LANGS.find((l) => l !== lang);
+  const spans = LANGS.map((l) => `<span${l === lang ? ' class="on"' : ""}>${LANG_NAMES[l]}</span>`).join("");
+  return `<a class="lang" href="../${other}/${page === "index.html" ? "" : page}" hreflang="${other}" ` +
+    `aria-label="${esc(T.switchLabel)}" title="${esc(T.switchLabel)}">${spans}</a>`;
+}
+
+function vars(lang, page) {
+  const T = S[lang];
+  const name = String(S.name || "").replace(/\s+/g, " ").trim();
+  const watermark = "© " + name;
+  const v = {
+    lang, otherLang: LANGS.find((l) => l !== lang),
+    name: esc(name), github: esc(S.github), email: esc(S.email), footer: esc(S.footer),
+    watermark: esc(watermark),
+    langSwitch: langSwitch(lang, page, T),
+  };
+  for (const [k, val] of Object.entries(T)) if (typeof val === "string") v[k] = esc(val);
+
+  v.paragraphs = (T.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("\n        ");
+  v.bullets = (T.bullets || []).map((b, i) => `<li style="--c:${COLORS[i % COLORS.length]}">${esc(b)}</li>`).join("");
+  v.projects = (T.projects || []).map((p) => {
+    let h = `<article class="box proj"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>`;
+    if (p.tags && p.tags.length) h += `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    if (p.link) {
+      const ext = /^https?:/.test(p.link);
+      h += `<a class="proj-link" href="${esc(pageLink(p.link))}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(p.linkText || "GitHub →")}</a>`;
+    }
+    return h + "</article>";
+  }).join("\n      ");
+
+  v.gallery = (S.gallery || []).map((it, i) => {
+    const src = bestImage(it.src);
+    const size = imageSize(path.join(ROOT, src));
+    if (!size) console.warn(`  atenție: nu găsesc imaginea ${src}`);
+    const alt = it[lang] || it.ro || it.en || "";
+    const dim = size ? ` width="${size.w}" height="${size.h}"` : "";
+    const load = i < 4 ? ' fetchpriority="' + (i === 0 ? "high" : "auto") + '"' : ' loading="lazy"';
+    return `<button type="button" class="shot" data-wm="${esc(watermark)}" style="animation-delay:${Math.min(i, 12) * 60}ms">` +
+      `<img src="${esc(rel(src))}" alt="${esc(alt)}"${dim}${load} decoding="async"></button>`;
+  }).join("\n    ");
+
+  const rights = T.galleryRights || "";
+  v.galleryFooter = esc(watermark + (rights ? (/\.$/.test(watermark) ? " " : ". ") + rights : ""));
+  return v;
+}
+
+/* ---------- pagini pe limbi ---------- */
+const PAGES = ["index.html", "galerie.html"];
+for (const lang of LANGS) {
+  fs.mkdirSync(path.join(ROOT, lang), { recursive: true });
+  for (const page of PAGES) {
+    const tpl = fs.readFileSync(path.join(ROOT, "src", page), "utf8");
+    const out = render(tpl, vars(lang, page), "src/" + page);
+    fs.writeFileSync(path.join(ROOT, lang, page), out);
+    console.log(`  ${lang}/${page}`);
+  }
+}
+
+/* ---------- pagini de redirecționare în rădăcină ---------- */
+function redirect(page) {
+  const target = page === "index.html" ? "" : page;
+  return `<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${esc(String(S.name || "").replace(/\s+/g, " ").trim())}</title>
+<style>html{background:#F6EFB9;color:#1D2C5B;font-family:Georgia,serif}body{display:grid;place-items:center;min-height:100vh;margin:0}a{margin:0 .6rem}</style>
+<script>
+/* limba: ultima aleasă (localStorage), altfel limba browserului */
+(function(){var l="";try{l=localStorage.getItem("lang")||""}catch(e){}
+if(l!=="ro"&&l!=="en")l=/^ro\\b/i.test(navigator.language||"")?"ro":"en";
+location.replace(l+"/${target}"+location.hash)})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=ro/${target}"></noscript>
+</head>
+<body><p><a href="ro/${target}" hreflang="ro">Română</a> · <a href="en/${target}" hreflang="en">English</a></p></body>
+</html>
+`;
+}
+for (const page of PAGES) {
+  fs.writeFileSync(path.join(ROOT, page), redirect(page));
+  console.log(`  ${page} (redirecționare)`);
+}
+console.log("Gata.");
