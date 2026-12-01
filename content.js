@@ -129,7 +129,7 @@ window.SITE = {
 
     nowTitle: "What I'm up to",
     paragraphs: [
-      "Second-year Computer Science student at UBB. I'm learning Java, OOP and databases, and building my first projects on GitHub.",
+      "2nd year Computer Science student at UBB. I'm learning Java, OOP and databases, and building my first projects on GitHub.",
       "I come from a lifetime of drawing and character design, and I'm trying to keep code and art together :)"
     ],
     bullets: [
