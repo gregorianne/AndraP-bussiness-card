@@ -142,6 +142,7 @@ function redirect(page) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>${esc(String(S.name || "").replace(/\s+/g, " ").trim())}</title>
 <style>html{background:#F6EFB9;color:#1D2C5B;font-family:Georgia,serif}body{display:grid;place-items:center;min-height:100vh;margin:0}a{margin:0 .6rem}</style>
