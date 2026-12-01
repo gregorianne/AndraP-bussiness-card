@@ -89,6 +89,7 @@ window.SITE = {
     contactText:  "Proiectele mele sunt pe GitHub. Răspund și la email-uri.",
     emailButton:  "Scrie-mi",
 
+    skipLink:    "Sari la conținut",
     switchLabel: "Switch to English"        // textul pentru cititoarele de ecran la butonul de limbă
   },
 
@@ -143,6 +144,7 @@ window.SITE = {
     contactText:  "My projects are on GitHub. I also do check my email.",
     emailButton:  "Email me",
 
+    skipLink:    "Skip to content",
     switchLabel: "Schimbă limba în română"
   }
 };

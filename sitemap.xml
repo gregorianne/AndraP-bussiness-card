@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://andrapops.andrapops.workers.dev/ro/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://andrapops.andrapops.workers.dev/ro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrapops.andrapops.workers.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrapops.andrapops.workers.dev/"/>
+  </url>
+  <url>
+    <loc>https://andrapops.andrapops.workers.dev/en/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://andrapops.andrapops.workers.dev/ro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrapops.andrapops.workers.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrapops.andrapops.workers.dev/"/>
+  </url>
+  <url>
+    <loc>https://andrapops.andrapops.workers.dev/ro/galerie.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://andrapops.andrapops.workers.dev/ro/galerie.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrapops.andrapops.workers.dev/en/galerie.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrapops.andrapops.workers.dev/galerie.html"/>
+  </url>
+  <url>
+    <loc>https://andrapops.andrapops.workers.dev/en/galerie.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://andrapops.andrapops.workers.dev/ro/galerie.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andrapops.andrapops.workers.dev/en/galerie.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andrapops.andrapops.workers.dev/galerie.html"/>
+  </url>
+</urlset>

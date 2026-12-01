@@ -209,4 +209,24 @@ for (const page of PAGES) {
   fs.writeFileSync(path.join(ROOT, page), redirect(page));
   console.log(`  ${page} (redirecționare)`);
 }
+/* ---------- sitemap.xml + robots.txt (pentru Google) ---------- */
+{
+  const site = String(S.siteUrl || "").replace(/\/+$/, "");
+  if (site) {
+    const today = new Date().toISOString().slice(0, 10);
+    const urls = [];
+    for (const page of PAGES) {
+      const file = page === "index.html" ? "" : page;
+      for (const lang of LANGS) {
+        const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(`${site}/${l}/${file}`)}"/>`)
+          .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${site}/${file}`)}"/>`).join("\n");
+        urls.push(`  <url>\n    <loc>${esc(`${site}/${lang}/${file}`)}</loc>\n    <lastmod>${today}</lastmod>\n${alts}\n  </url>`);
+      }
+    }
+    fs.writeFileSync(path.join(ROOT, "sitemap.xml"),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`);
+    fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+    console.log("  sitemap.xml, robots.txt");
+  }
+}
 console.log("Gata.");
