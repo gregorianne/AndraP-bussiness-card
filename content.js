@@ -75,12 +75,12 @@ window.SITE = {
 
     nowTitle: "Ce fac acum",
     paragraphs: [
-      "Sunt în anul II la Facultatea de Matematică și Informatică, UBB. Învăț programare orientată pe obiect în Java, Baze de date + o tonă de alte lucruri și îmi construiesc primele proiecte pe GitHub.",
-      "Vin dintr-un liceu de matematică-informatică și dintr-o viață de desen, grafică și character design. Încerc să le țin pe amândouă la un loc :)"
+      "Sunt în anul II la Informatică, FMI UBB. Învăț Java, OOP și baze de date și îmi construiesc primele proiecte pe GitHub.",
+      "Vin dintr-o viață de desen și character design și încerc să țin codul și arta la un loc :)"
     ],
     bullets: [
-      "Studiez Informatică și lucrez la proiecte de cod - încep să scriu cod pentru un desktop-assitant!",
-      "Predau desen și pictură copiilor în tabere (+4 ani) și am voluntariat în diverse domenii: editare video/documentare, organizare de evenimente, ghid turistic",
+      "Lucrez la un desktop assistant",
+      "Predau desen în tabere de copii (4+ ani) și fac voluntariat: video, evenimente, ghidaj turistic",
       "Caut un internship unde să învăț lucruri noi"
     ],
 
@@ -129,12 +129,12 @@ window.SITE = {
 
     nowTitle: "What I'm up to",
     paragraphs: [
-      "I'm a second year student at UBB, Computer Science. I'm learning object-oriented programming in Java, Data Bases + a lot of other interesting stuff and building my first projects on GitHub.",
-      "I come from a CS-oriented high school and a lifetime of drawing, graphic design and character design. I'm trying to combine both :)"
+      "Second-year Computer Science student at UBB. I'm learning Java, OOP and databases, and building my first projects on GitHub.",
+      "I come from a lifetime of drawing and character design, and I'm trying to keep code and art together :)"
     ],
     bullets: [
-      "Studying Computer Science and working on code projects - currently devising my plan for a desktop-assitant!",
-      "Teaching drawing and painting to kids at summer camps (+4 years) and volunteriing in all kinds of domains: video/documentary shooting/editing, event organizing, tour guiding",
+      "Working on a desktop assistant",
+      "Teaching drawing at kids' camps (4+ years) and volunteering: video, events, tour guiding",
       "Looking for an internship where I can learn new things"
     ],
 
