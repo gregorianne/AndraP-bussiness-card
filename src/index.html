@@ -9,10 +9,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{{title}}</title>
 {{meta}}
+{{preloads}}
 {{jsonld}}
-<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/fraunces-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* dacă vor rula efectele (typewriter / fade-in), elementele animate pornesc ascunse,
    ca să nu apară complet o clipă și apoi să dispară. Rețea de siguranță: 3 s. */
@@ -22,16 +20,18 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserve
 }
 </script>
 <style>
-/* Fraunces, găzduit pe site (fonts/, licență OFL). "block": textul așteaptă fontul
-   (de obicei câteva zeci de ms, fiind preîncărcat), în loc să apară cu alt font și să sară. */
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:block;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:block;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:block;src:url(/fonts/fraunces-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:block;src:url(/fonts/fraunces-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Fraunces, găzduit pe site (fonts/, licență OFL). "optional": dacă fontul (preîncărcat) nu e gata
+   în primele ~100 ms, pagina rămâne cu Georgia până la următoarea vizită: textul nu mai sare și nu așteaptă. */
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:optional;src:url(/fonts/fraunces-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:300 400;font-display:optional;src:url(/fonts/fraunces-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 html.fx:not(.fx-ready) :is(h1,h2){visibility:hidden}
 /* elementele cu fade-in pornesc direct invizibile (nu de la vizibil la invizibil) */
 html.fx :is(.box,.link,footer,.ico){opacity:0;transform:translateY(8px)}
 html.fx :is(.box,.link,footer,.ico).in,html.fx-off :is(.box,.link,footer,.ico){opacity:1;transform:none}
+/* prima secțiune: caseta și iconițele sunt vizibile de la primul cadru; animația doar le ridică puțin */
+html.fx .hero :is(.box,.ico){opacity:1}
 :root{
   --paper:#F6EFB9;      /* galben pal */
   --ink:#1D2C5B;        /* albastru închis */
@@ -121,9 +121,9 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
 .ico svg{width:1.15rem;height:1.15rem;display:block}
 .ico:hover{background:var(--ink);color:var(--paper);border-radius:.3rem 1.3rem 1.3rem 1.3rem}
 .ico.reveal,.link.reveal{transition:opacity .9s ease,transform .9s ease,background .25s,color .25s,border-radius .25s}
-/* prima secțiune: fade-in cu 35% mai rapid */
-.hero .reveal{transition-duration:.585s}
-.hero .ico.reveal{transition-duration:.585s,.585s,.25s,.25s,.25s}
+/* prima secțiune: fără fade (vizibilă imediat), doar o mică ridicare */
+.hero .reveal{opacity:1;transition:transform .5s ease}
+.hero .ico.reveal{transition:transform .5s ease,background .25s,color .25s,border-radius .25s}
 .tw-word{display:inline-block;white-space:nowrap}
 .tw-ch{opacity:0}
 .tw-ch.on{opacity:1}
@@ -216,6 +216,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   var narrow=window.matchMedia("(max-width:720px)");
   var MOB={amp:.4,width:2,speed:.55};
   var seed=1,tex=null,texDpr=1,cvDpr=1,W=0,H=0,CW=0,CH=0,dirty=true,t0=null,last=0;
+  var DPR_MAX=1.5;   /* peste 1.5 nu se vede diferența la o textură, dar costă mult mai mult */
   function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
   function pick(a){return a[Math.floor(rnd()*a.length)]}
 
@@ -280,7 +281,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     seed=20260;
     W=cv.clientWidth;H=narrow.matches?cv.clientHeight:Math.max(document.documentElement.scrollHeight,cv.clientHeight);
     if(W<2||cv.clientHeight<2){tex=null;return}
-    texDpr=Math.min(window.devicePixelRatio||1,2);
+    texDpr=Math.min(window.devicePixelRatio||1,DPR_MAX);
     while(H*texDpr>8000&&texDpr>1)texDpr-=.25;
     tex=document.createElement("canvas");tex.width=Math.round(W*texDpr);tex.height=Math.round(H*texDpr);
     var g=tex.getContext("2d");g.scale(texDpr,texDpr);
@@ -337,18 +338,21 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
   }
 
   function resize(){
-    cvDpr=Math.min(window.devicePixelRatio||1,2);
+    cvDpr=Math.min(window.devicePixelRatio||1,DPR_MAX);
     CW=cv.clientWidth;CH=cv.clientHeight;
     cv.width=Math.round(CW*cvDpr);cv.height=Math.round(CH*cvDpr);
     ctx.setTransform(cvDpr,0,0,cvDpr,0,0);
     buildTex();
+    kick();
   }
 
+  /* timpul panglicii avansează doar cât e „activă" (vezi frame), ca să nu sară când repornește */
+  var simT=0;
   function draw(now){
     if(!tex||!tex.width||!tex.height||!CW||!CH)return;
     if(t0===null)t0=now;
     var el=(now-t0)/1000;
-    var t=calm.matches?0:el*(narrow.matches?MOB.speed:1);
+    var t=calm.matches?0:simT/1000*(narrow.matches?MOB.speed:1);
     var k=calm.matches?1:Math.min(1,el/1.43),u=1-Math.pow(1-k,3);
     var y0=narrow.matches?0:window.scrollY,ys=[];
     if(M.a<.01&&M.ta){M.x=M.tx;M.y=M.ty}            /* prima apariție: nu „zboară" panglica de la 0 */
@@ -377,26 +381,35 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     covered=!!(narrow.matches&&secNow&&secWork&&
       secNow.getBoundingClientRect().top<=0&&secWork.getBoundingClientRect().bottom>=window.innerHeight);
   }
-  window.addEventListener("scroll",zone,{passive:true});
+  window.addEventListener("scroll",function(){var was=covered;zone();if(was&&!covered)kick()},{passive:true});
   window.addEventListener("resize",zone);
   zone();
 
+  /* RANDARE LA CERERE: bucla rulează doar cât se schimbă ceva (intrarea panglicii, scroll,
+     resize, mouse) și încă ACTIVE_MS după; când totul s-a liniștit, se oprește complet. */
+  var ACTIVE_MS=1200,running=false,activeUntil=0,prev=null;
+  function kick(){
+    dirty=true;activeUntil=performance.now()+ACTIVE_MS;
+    if(!running){running=true;prev=null;requestAnimationFrame(frame)}
+  }
+  function mouseMoving(){return Math.abs(M.tx-M.x)>.5||Math.abs(M.ty-M.y)>.5||Math.abs(M.ta-M.a)>.01}
   function frame(now){
-    requestAnimationFrame(frame);
-    if(!tex)return;
-    if(covered)return;
-    if(calm.matches){if(!dirty)return}
-    else if(now-last<30)return;   /* ~33 cadre/s, suficient pentru o mișcare lentă */
-    last=now;draw(now);
+    if(!tex||covered){running=false;return}
+    var intro=!calm.matches&&(t0===null||now-t0<1500);
+    var active=!calm.matches&&(now<activeUntil||intro||mouseMoving());
+    if(active&&prev!==null)simT+=Math.min(now-prev,100);
+    prev=now;
+    if((active||dirty)&&now-last>=30){last=now;draw(now)}   /* max ~33 cadre/s, suficient pentru o mișcare lentă */
+    if(active||dirty)requestAnimationFrame(frame);else running=false;
   }
 
   /* mouse-ul influențează panglica doar pe dispozitive cu mouse și fără „reduce motion" */
   if(window.matchMedia("(hover: hover) and (pointer: fine)").matches){
     window.addEventListener("mousemove",function(e){
       if(calm.matches)return;
-      M.tx=e.clientX-cv.getBoundingClientRect().left;M.ty=e.clientY;M.ta=1;
+      M.tx=e.clientX-cv.getBoundingClientRect().left;M.ty=e.clientY;M.ta=1;kick();
     },{passive:true});
-    document.documentElement.addEventListener("mouseleave",function(){M.ta=0});
+    document.documentElement.addEventListener("mouseleave",function(){M.ta=0;kick()});
   }
 
   var rt;
@@ -407,12 +420,11 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     clearTimeout(rt);rt=setTimeout(resize,150);
   }
   window.addEventListener("resize",rebuild);
-  window.addEventListener("scroll",function(){dirty=true},{passive:true});
+  window.addEventListener("scroll",kick,{passive:true});
   window.addEventListener("load",rebuild);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rebuild);
   if(window.ResizeObserver){var ro=new ResizeObserver(rebuild);ro.observe(main);ro.observe(cv)}
   resize();
-  requestAnimationFrame(frame);
 })();
 </script>
 <script>
@@ -429,7 +441,7 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
      HERO_DELAY   = cât așteaptă textul din prima secțiune, ca să apuce să se scrie numele
      Cât de lent/mare e fade-ul: în CSS, la .reveal (transition și translateY). */
   var FADE_TARGETS=".box, .link, footer, .ico";
-  var FADE_STAGGER=90, HERO_DELAY=910;   /* prima secțiune: 35% mai rapid (era 1400) */
+  var FADE_STAGGER=90, HERO_DELAY=60;    /* prima secțiune: pornește aproape imediat */
 
   /* Elementele din afara primului ecran (hero) se animă abia după ce utilizatorul dă primul scroll,
      ca să nu se vadă animația la pornirea site-ului. */
@@ -461,8 +473,8 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
      TYPE_SPEED   = milisecunde între litere (mai mic = mai repede)
      TYPE_START   = întârzierea titlului din prima secțiune (numele) */
   var TYPE_TARGETS="h1, h2";
-  var TYPE_SPEED=55, TYPE_START=455;   /* TYPE_START: 35% mai rapid (era 700) */
-  var HERO_TYPE_SPEED=36;              /* viteza pentru numele din prima secțiune (35% mai rapid decât 55) */
+  var TYPE_SPEED=55, TYPE_START=40;
+  var HERO_TYPE_SPEED=36, HERO_TYPE_TOTAL=400;   /* numele din prima secțiune e scris complet în ~400 ms */
 
   function split(node,chars){
     Array.prototype.slice.call(node.childNodes).forEach(function(c){
@@ -487,7 +499,8 @@ footer{padding:0 0 3rem;font-size:.95rem;color:color-mix(in srgb,var(--ink) 75%,
     entries.forEach(function(en){
       if(!en.isIntersecting)return;
       var h=en.target;typeIO.unobserve(h);h._typed=true;
-      var hero=h.tagName==="H1",start=hero?TYPE_START:0,speed=hero?HERO_TYPE_SPEED:TYPE_SPEED;
+      var hero=h.tagName==="H1",start=hero?TYPE_START:0;
+      var speed=hero?Math.min(HERO_TYPE_SPEED,(HERO_TYPE_TOTAL-TYPE_START)/Math.max(1,h._chars.length)):TYPE_SPEED;
       h._chars.forEach(function(s,i){setTimeout(function(){s.classList.add("on")},start+i*speed)});
     });
   },{threshold:.6,rootMargin:"0px 0px -8% 0px"});

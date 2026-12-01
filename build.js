@@ -77,6 +77,19 @@ function imageSize(file) {
   return null;
 }
 
+/* srcset pentru o poză din galerie: variantele -400 / -800 făcute de tools/webp.py + originalul
+   (cât de lată e o coloană din grilă: GALLERY_SIZES) */
+const GALLERY_SIZES = "(max-width: 37.5rem) calc(100vw - 3rem), 22rem";
+function srcset(src, ext, size) {
+  const base = src.replace(/\.[a-z0-9]+$/i, "");
+  const items = [400, 800].filter((w) => fs.existsSync(path.join(ROOT, `${base}-${w}.${ext}`)))
+    .map((w) => ({ url: abs(`${base}-${w}.${ext}`), w }));
+  if (size && fs.existsSync(path.join(ROOT, `${base}.${ext}`))) items.push({ url: abs(`${base}.${ext}`), w: size.w });
+  if (items.length < 2) return {};
+  const fallback = (items.find((x) => x.w >= 800) || items[items.length - 1]).url.slice(1);
+  return { set: items.map((x) => `${x.url} ${x.w}w`).join(", "), fallback };
+}
+
 /* folosește varianta .webp dacă există lângă original */
 function bestImage(src) {
   const webp = src.replace(/\.(png|jpe?g)$/i, ".webp");
@@ -134,6 +147,12 @@ function meta(lang, page, T, name) {
   return lines.join("\n");
 }
 
+/* fonturile preîncărcate: latin + italic peste tot; latin-ext (ă, ș, ț...) doar pe paginile în română */
+function fontPreloads(lang) {
+  const files = ["fraunces-latin", "fraunces-italic-latin", ...(lang === "ro" ? ["fraunces-latin-ext"] : [])];
+  return files.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("\n");
+}
+
 /* date structurate pentru Google: cine e autoarea site-ului (schema.org/Person) */
 function personJsonLd(lang, name) {
   const data = {
@@ -160,6 +179,7 @@ function vars(lang, page) {
     langSwitch: langSwitch(lang, page, T),
     meta: meta(lang, page, T, name),
     homeUrl: pageUrl(lang, "home"),
+    preloads: fontPreloads(lang),
     jsonld: page.id === "home" ? personJsonLd(lang, name) : "",
   };
   for (const [k, val] of Object.entries(T)) if (typeof val === "string") v[k] = esc(val);
@@ -185,8 +205,14 @@ function vars(lang, page) {
     const alt = it[lang] || it.ro || it.en || "";
     const dim = size ? ` width="${size.w}" height="${size.h}"` : "";
     const load = i < 4 ? ' fetchpriority="' + (i === 0 ? "high" : "auto") + '"' : ' loading="lazy"';
-    return `<button type="button" class="shot" data-wm="${esc(watermark)}" style="animation-delay:${Math.min(i, 12) * 60}ms">` +
-      `<img src="${esc(abs(src))}" alt="${esc(alt)}"${dim}${load} decoding="async"></button>`;
+    const webp = srcset(src, "webp", size), avif = srcset(src, "avif", size);
+    const full = (ext) => src.replace(/\.[a-z0-9]+$/i, "." + ext);
+    const fullAvif = fs.existsSync(path.join(ROOT, full("avif"))) ? ` data-full-avif="${esc(abs(full("avif")))}"` : "";
+    const img = `<img src="${esc(abs(webp.fallback || src))}"${webp.set ? ` srcset="${esc(webp.set)}" sizes="${GALLERY_SIZES}"` : ""}` +
+      ` alt="${esc(alt)}"${dim}${load} decoding="async">`;
+    const pic = avif.set ? `<picture><source type="image/avif" srcset="${esc(avif.set)}" sizes="${GALLERY_SIZES}">${img}</picture>` : img;
+    return `<button type="button" class="shot" data-wm="${esc(watermark)}" data-full="${esc(abs(src))}"${fullAvif} style="animation-delay:${Math.min(i, 12) * 60}ms">` +
+      pic + `</button>`;
   }).join("\n    ");
 
   const rights = T.galleryRights || "";
@@ -247,12 +273,12 @@ const listDir = (dir, re) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSy
   .filter((f) => re.test(f)).map((f) => dir + "/" + f);
 const statics = [
   ...listDir("fonts", /\.woff2$/i),
-  ...listDir("desene", /\.webp$/i),
+  ...listDir("desene", /\.(webp|avif)$/i),
   ...["favicon.ico", "favicon.png", "apple-touch-icon.png"],
   ...LANGS.map((l) => `og-${l}.png`),
 ].filter((f) => fs.existsSync(path.join(ROOT, f)));
 statics.forEach(copy);
-console.log(`  ${statics.length} fișiere statice (fonturi, desene .webp, iconițe, og-*.png)`);
+console.log(`  ${statics.length} fișiere statice (fonturi, desene .webp/.avif, iconițe, og-*.png)`);
 // galeria publică doar .webp: un desen fără .webp ar lipsi de pe site
 for (const it of S.gallery || []) {
   const src = bestImage(it.src);
@@ -290,8 +316,8 @@ console.log("  _headers");
 <link rel="icon" type="image/png" href="/favicon.png">
 <title>404 – ${name}</title>
 <style>
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:swap;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:swap;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:optional;src:url(/fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF}
 html{background:#F6EFB9;color:#1D2C5B;font-family:"Fraunces",Georgia,serif}
 body{display:grid;place-items:center;min-height:100vh;margin:0;padding:2rem;box-sizing:border-box;text-align:center}
 h1{font-weight:600;font-size:clamp(4rem,14vw,8rem);line-height:1;margin:0 0 1rem;letter-spacing:-.03em}

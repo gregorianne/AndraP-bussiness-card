@@ -16,7 +16,7 @@ More to come! ^^ Versiune 1.1
 - JavaScript simplu (vanilla), fără biblioteci
 - Un script Node fără dependențe (`build.js`) care pune textele direct în pagini
 - `<canvas>` pentru panglica animată
-- Font: Fraunces, găzduit chiar pe site (`fonts/`, licență OFL), preîncărcat ca textul să nu-și schimbe fontul după afișare
+- Font: Fraunces, găzduit chiar pe site (`fonts/`, licență OFL), cu `font-display: optional`: dacă nu e gata în primele ~100 ms, pagina rămâne cu Georgia, fără să sară textul. Se preîncarcă doar ce trebuie: latin + italic peste tot, latin-ext (ă, ș, ț) doar pe paginile în română
 
 ## Structura
 
@@ -28,7 +28,7 @@ build.js             # generează site-ul publicabil în dist/: node build.js
 wrangler.jsonc       # configurația Cloudflare: Worker-ul + folderul dist/
 worker/index.mjs     # Worker: „/” și „/galerie” -> /ro/ sau /en/ (cookie, apoi limba browserului); rapoarte CSP
 tools/serve.js       # server local care imită Cloudflare: node tools/serve.js
-tools/webp.py        # convertește desenele în .webp (mult mai mici)
+tools/webp.py        # face din desene .webp (și .avif, dacă Pillow știe) la 400 px, 800 px și mărimea originală
 tools/og.py          # generează og-ro.png / og-en.png (imaginea de la share)
 desene/              # desenele (PNG original + .webp)
 fonts/               # fontul Fraunces (.woff2) + licența OFL
@@ -48,7 +48,7 @@ dist/                # GENERAT de build.js, nu e în git - exact ce se publică:
 
 1. Editez textele în `content.js` (sau aspectul în `src/*.html`).
    Proiectele din Portofoliu sunt în `projects`, separat pe limbi; păstrez aceeași ordine în `ro` și `en`.
-2. Dacă am adăugat desene noi: le pun în `desene/`, le adaug în `gallery` din `content.js`, apoi rulez `python3 tools/webp.py` (are nevoie de Pillow).
+2. Dacă am adăugat desene noi: le pun în `desene/`, le adaug în `gallery` din `content.js`, apoi rulez `python3 tools/webp.py` (are nevoie de Pillow; pentru AVIF, Pillow >= 11.2: `pip install -U pillow`).
 3. Dacă am schimbat numele, salutul sau descrierea de sus (`name`, `hi`, `lead`): `python3 tools/og.py`
 4. Opțional, ca să văd rezultatul local: `node build.js && node tools/serve.js`, apoi deschid `http://localhost:8788`. Serverul imită Cloudflare (Worker, adrese fără `.html`, `_headers`, 404), așa că local site-ul se poartă ca în producție.
 5. `git add -A && git commit -m "..." && git push`. Cloudflare rulează singur `node build.js` și publică `dist/`.
@@ -56,10 +56,10 @@ dist/                # GENERAT de build.js, nu e în git - exact ce se publică:
 ## Cum funcționează
 
 - **Conținut și limbi:** textele, numele și link-urile sunt în `content.js` (`window.SITE`), separate de cod. `build.js` le scrie direct în HTML, câte o pagină pe limbă, deci textul apare imediat, fără placeholder. Adresele sunt fără `.html`: `/ro/`, `/ro/galerie`, `/en/`, `/en/gallery`. Butonul RO / EN e un link între cele două versiuni și ține minte alegerea într-un cookie `lang`. Pentru `/` și `/galerie`, Worker-ul (`worker/index.mjs`) trimite vizitatorul la limba din cookie sau, prima dată, la limba browserului (`Accept-Language`), cu un redirect 302.
-- **Panglica:** textura patchwork (petice colorate, flori, frunze și pătrate cu cod) se desenează o singură dată pe un canvas ascuns. La fiecare cadru se redesenează doar forma panglicii pentru partea vizibilă și textura e decupată după ea. Pe desktop, panglica urmează scroll-ul și se apropie ușor de mouse.
+- **Panglica:** textura patchwork (petice colorate, flori, frunze și pătrate cu cod) se desenează o singură dată pe un canvas ascuns. La fiecare cadru se redesenează doar forma panglicii pentru partea vizibilă și textura e decupată după ea. Pe desktop, panglica urmează scroll-ul și se apropie ușor de mouse. Se desenează doar la cerere: cât intră pe ecran, la scroll, resize sau mișcarea mouse-ului, plus încă 1,2 s după; apoi bucla se oprește complet și nu mai consumă procesor. Rezoluția e limitată la 1,5× (ecranele retina nu mai desenează de 4 ori mai mulți pixeli).
 - **Panglica pe mobil:** stă pe loc la scroll, e mai lată și se mișcă mai lent. „Ce fac acum" și „Portofoliu" au fundal propriu, pe toată lățimea, și trec peste panglică: ea se vede doar în prima secțiune și la Contact, iar textul din mijloc folosește tot ecranul. Setările sunt în `src/index.html`, la `MOB={amp, width, speed}`.
-- **Efecte la încărcare și scroll:** titlurile se scriu literă cu literă (typewriter), iar textul și butoanele apar cu fade-in, cu `IntersectionObserver`. Elementele animate pornesc ascunse din CSS, ca să nu apară o clipă înainte de animație.
-- **Imagini:** desenele sunt servite ca WebP (de ~10 ori mai mici decât PNG-urile), cu lățimea și înălțimea scrise în HTML, ca grila să nu sară cât se încarcă. Primele 4 se încarcă imediat, restul doar când ajung aproape de ecran. În galeria mărită se preîncarcă desenele vecine.
+- **Efecte la încărcare și scroll:** titlurile se scriu literă cu literă (typewriter), iar textul și butoanele apar cu fade-in, cu `IntersectionObserver`. Elementele animate pornesc ascunse din CSS, ca să nu apară o clipă înainte de animație. În prima secțiune, numele e scris complet în ~400 ms, iar caseta și iconițele sunt vizibile de la primul cadru (se ridică doar puțin), ca pagina să pară gata imediat.
+- **Imagini:** desenele sunt servite ca WebP (de ~10 ori mai mici decât PNG-urile), cu `srcset`/`sizes`: în grilă browserul ia varianta de 400 px sau 800 px potrivită ecranului, iar imaginea mărită folosește originalul. Dacă există și `.avif`, sunt oferite printr-un `<picture>`. Lățimea și înălțimea sunt scrise în HTML, ca grila să nu sară cât se încarcă. Primele 4 se încarcă imediat, restul doar când ajung aproape de ecran. În galeria mărită se preîncarcă desenele vecine.
 - **Previzualizare la share și Google:** fiecare pagină are tag-uri Open Graph (titlu, descriere, imagine `og-ro.png` / `og-en.png`), adresă canonică și legături `hreflang` între limbi. Adresele complete pornesc de la `siteUrl` din `content.js`; dacă site-ul se mută pe alt domeniu, schimbi doar acolo și rulezi `tools/og.py` + `build.js`.
 - **Accesibilitate (WCAG):** contrastul textului e de cel puțin 4,5:1 peste tot. Primul Tab arată linkul „Sari la conținut”, apoi butonul RO / EN. Cât e deschisă o imagine în galerie, focusul rămâne în ea (restul paginii devine `inert`), iar la Esc revine pe desenul de pe care ai pornit. Dacă sistemul are „reduce motion” activat, animațiile sunt oprite și panglica rămâne statică. Titlurile au `aria-label` cu textul complet, iar butoanele au etichete în limba paginii.
 - **Google:** `build.js` generează `sitemap.xml` (cele 4 pagini, cu legăturile dintre limbi) și `robots.txt`, care arată unde e sitemap-ul. Prima pagină are și date structurate JSON-LD (`Person`: nume, descriere, GitHub, domenii din `knowsAbout`).
