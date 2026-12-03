@@ -15,7 +15,7 @@ window.SITE = {
 
   /* ---- Date comune, la fel în ambele limbi ---- */
   siteUrl: "https://andrapops.andrapops.workers.dev",   // adresa site-ului, fără / la final (pentru previzualizarea la share și Google)
-  name:   "Andra   P.",                         // apare în titlu, în tab-ul browserului și în footer
+  name:   "Andra I. Pop",                         // apare în titlu, în tab-ul browserului și în footer
   github: "https://github.com/gregorianne",  // linkul butoanelor GitHub
   email:  "gregorianne@proton.me",                        // adresa pentru butoanele de email
   footer: "Andra A.P., FMI II",                   // textul din josul paginii
@@ -64,7 +64,7 @@ window.SITE = {
 
   /* ---- Română ---- */
   ro: {
-    title: "Andra P. · Studentă la Informatică & ilustratoare",   // titlul paginii (tab, Google, share)
+    title: "Andra I. Pop · Studentă la Informatică & ilustratoare",   // titlul paginii (tab, Google, share)
     hi:   "Salut, sunt",                    // textul mic de deasupra numelui
     lead: "Studentă la Informatică, UBB. Traducător full time din vis în cod :)",
 
@@ -122,7 +122,7 @@ window.SITE = {
 
   /* ---- English ---- */
   en: {
-    title: "Andra P. · Computer science student & illustrator",
+    title: "Andra I. Pop · Computer science student & illustrator",
     hi:   "Hi, I'm",
     lead: "Computer science student. Full time translator of dreams to code.",
 
